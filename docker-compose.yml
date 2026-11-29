@@ -1,0 +1,59 @@
+# Local, production-like stack: app + PostgreSQL + Azurite (Azure Blob Storage emulator)
+#   docker compose up --build
+#   open http://localhost:8000   (admin@example.com / ChangeMe!123 unless overridden in .env)
+name: solution-gallery
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sg
+      POSTGRES_PASSWORD: sg_local_password
+      POSTGRES_DB: solution_gallery
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sg -d solution_gallery"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --loose --skipApiVersionCheck
+    ports:
+      - "10000:10000"
+    volumes:
+      - azurite:/data
+
+  app:
+    build: .
+    image: solution-gallery:local
+    depends_on:
+      db:
+        condition: service_healthy
+      azurite:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SECRET_KEY: ${SECRET_KEY:-local-dev-secret-key-change-me-0123456789}
+      COOKIE_SECURE: "false"
+      DATABASE_URL: postgresql://sg:sg_local_password@db:5432/solution_gallery
+      STORAGE_BACKEND: azure
+      AZURE_STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
+      AZURE_STORAGE_PUBLIC_ENDPOINT: http://localhost:10000
+      AZURE_STORAGE_CORS_ORIGINS: http://localhost:8000
+      AZURE_STORAGE_CONTAINER: solution-gallery
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe!123}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-mistral-large-latest}
+
+volumes:
+  pgdata:
+  azurite:

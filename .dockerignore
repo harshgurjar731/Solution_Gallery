@@ -1,0 +1,17 @@
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/data
+frontend/dist
+backend/static
+.env
+.env.*
+!.env.example
+.git
+.vscode
+.idea
+deploy
+*.md
+!frontend/**/*.md

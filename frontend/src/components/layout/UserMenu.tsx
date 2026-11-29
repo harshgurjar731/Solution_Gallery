@@ -1,0 +1,93 @@
+import { KeyRound, LayoutGrid, LogOut, Moon, ShieldCheck, Sun } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/format";
+import { useTheme } from "@/lib/theme";
+import { Avatar } from "../ui/Misc";
+
+export function ThemeToggle({ className }: { className?: string }) {
+  const { dark, toggle } = useTheme();
+  return (
+    <button
+      onClick={toggle}
+      className={cn("flex h-10 w-10 items-center justify-center rounded-xl text-fg-muted transition hover:bg-surface-2 hover:text-fg", className)}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      title={dark ? "Light mode" : "Dark mode"}
+    >
+      {dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+    </button>
+  );
+}
+
+export function UserMenu({ compact }: { compact?: boolean }) {
+  const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  if (!user) return null;
+  const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg";
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex items-center gap-2.5 rounded-xl p-1 pr-2 transition hover:bg-surface-2"
+      >
+        <Avatar name={user.full_name} size={32} />
+        {!compact && (
+          <span className="hidden text-left md:block">
+            <span className="block max-w-36 truncate text-[13px] font-semibold leading-tight text-fg">{user.full_name}</span>
+            <span className="block text-[11px] leading-tight text-fg-subtle">{user.is_admin ? "Administrator" : user.organization || "Member"}</span>
+          </span>
+        )}
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 z-40 mt-2 w-64 animate-scale-in rounded-2xl border border-line bg-surface p-1.5 shadow-lift">
+          <div className="px-3 py-2.5">
+            <div className="truncate text-sm font-semibold">{user.full_name}</div>
+            <div className="truncate text-xs text-fg-subtle">{user.email}</div>
+          </div>
+          <div className="my-1 h-px bg-line" />
+          <Link to="/" className={item} onClick={() => setOpen(false)} role="menuitem">
+            <LayoutGrid className="h-4 w-4" /> Solution gallery
+          </Link>
+          {user.is_admin && (
+            <Link to="/admin" className={item} onClick={() => setOpen(false)} role="menuitem">
+              <ShieldCheck className="h-4 w-4" /> Admin console
+            </Link>
+          )}
+          <Link to="/account" className={item} onClick={() => setOpen(false)} role="menuitem">
+            <KeyRound className="h-4 w-4" /> Account & password
+          </Link>
+          <div className="my-1 h-px bg-line" />
+          <button
+            role="menuitem"
+            className={cn(item, "hover:bg-rose-500/10 hover:text-rose-600")}
+            onClick={async () => {
+              await logout();
+              navigate("/login");
+            }}
+          >
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
