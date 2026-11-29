@@ -1,4 +1,4 @@
-import { KeyRound } from "lucide-react";
+import { KeyRound, ServerCog } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -81,6 +81,7 @@ export default function AccountPage() {
           <div className="text-sm text-fg-muted">{user.email}</div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {user.is_admin && <Badge tone="brand">Administrator</Badge>}
+            {user.credentials_managed && <Badge>Managed by env file</Badge>}
             {user.roles.map((r) => (
               <Badge key={r.id} color={r.color}>
                 {r.name}
@@ -99,9 +100,20 @@ export default function AccountPage() {
             <p className="text-sm text-fg-muted">Choose a strong password you don't use elsewhere.</p>
           </div>
         </div>
-        <div className="max-w-sm">
-          <PasswordForm />
-        </div>
+        {user.credentials_managed ? (
+          <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2/60 p-4 text-sm text-fg-muted">
+            <ServerCog className="mt-0.5 h-5 w-5 shrink-0 text-brand-500" />
+            <div>
+              <div className="font-semibold text-fg">Managed by the server configuration</div>
+              This administrator's email and password are set by <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> in the env file
+              (<code>deploy/.env</code> on the VM). To change them, edit the file and run <code>bash deploy/azure/deploy.sh</code>.
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-sm">
+            <PasswordForm />
+          </div>
+        )}
       </div>
     </div>
   );

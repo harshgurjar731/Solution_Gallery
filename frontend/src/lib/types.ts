@@ -15,6 +15,8 @@ export interface User {
   organization: string | null;
   job_title: string | null;
   must_change_password: boolean;
+  /** Email & password come from ADMIN_EMAIL / ADMIN_PASSWORD on the server */
+  credentials_managed: boolean;
   created_at: string;
   last_login_at: string | null;
   roles: RoleBrief[];

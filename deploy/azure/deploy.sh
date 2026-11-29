@@ -3,14 +3,15 @@
 #   Caddy (HTTPS) -> app (FastAPI + React) -> PostgreSQL
 #
 #   bash deploy/azure/deploy.sh          first run: creates deploy/.env with random secrets and stops
-#   nano deploy/.env                     set ADMIN_EMAIL, SITE_DOMAIN, MISTRAL_API_KEY, ...
+#   nano deploy/.env                     set ADMIN_EMAIL, ADMIN_PASSWORD, SITE_DOMAIN, MISTRAL_API_KEY, ...
 #   bash deploy/azure/deploy.sh          builds the image and starts everything
 #
 # Run it again after updating the code to deploy the new version (data and secrets are kept).
 #
 # Options:
 #   --yes      non-interactive: create deploy/.env if missing, fill it from environment variables
-#              (SITE_DOMAIN, ADMIN_EMAIL, MISTRAL_API_KEY, AZURE_STORAGE_CONNECTION_STRING) and continue
+#              (ADMIN_EMAIL, ADMIN_PASSWORD, SITE_DOMAIN, MISTRAL_API_KEY, AZURE_STORAGE_CONNECTION_STRING) and
+#              continue; a random ADMIN_PASSWORD is generated (and printed) only if none is provided
 #   --seed F   read those variables from file F first (deleted after reading; used by deploy-vm.ps1/.sh)
 #   --no-build start without rebuilding the image
 set -euo pipefail
@@ -69,8 +70,11 @@ if [ ! -f "$ENV_FILE" ]; then
 # After editing, run:  bash deploy/azure/deploy.sh
 
 # --- Required ------------------------------------------------------------------
-# First administrator's login (also used for Let's Encrypt certificate notices)
+# Administrator login. These two values are the ONLY source of the admin's credentials:
+# change them here and run deploy.sh again to update the account (the UI can't change them).
+# Password: at least 8 characters with letters and numbers; no single quotes (').
 ADMIN_EMAIL='${ADMIN_EMAIL:-}'
+ADMIN_PASSWORD='${ADMIN_PASSWORD:-}'
 
 # Public host name pointing at this VM, e.g. solgallery-ab12.westeurope.cloudapp.azure.com
 # or gallery.yourcompany.com. Leave empty to serve plain HTTP on the VM's IP (testing only).
@@ -93,21 +97,19 @@ WEB_CONCURRENCY='2'
 # SECRET_KEY signs sessions and encrypts credentials saved in the admin console.
 SECRET_KEY='$(rand 48)'
 POSTGRES_PASSWORD='$(rand 24)'
-# Initial admin password - you are asked to change it at first sign-in.
-ADMIN_PASSWORD='Adm!$(rand 6)7x'
 EOF
   chmod 600 "$ENV_FILE"
   ok "created $ENV_FILE"
   if [ "$YES" != 1 ]; then
     echo
     echo "Edit the settings, then run this script again:"
-    echo "    nano deploy/.env        # set ADMIN_EMAIL and SITE_DOMAIN (and MISTRAL_API_KEY if wanted)"
+    echo "    nano deploy/.env        # set ADMIN_EMAIL, ADMIN_PASSWORD and SITE_DOMAIN (and MISTRAL_API_KEY if wanted)"
     echo "    bash deploy/azure/deploy.sh"
     exit 0
   fi
 elif [ "$YES" = 1 ]; then
   # Non-interactive redeploys may refresh selected values from the environment
-  for k in ADMIN_EMAIL SITE_DOMAIN MISTRAL_API_KEY AZURE_STORAGE_CONNECTION_STRING; do
+  for k in ADMIN_EMAIL ADMIN_PASSWORD SITE_DOMAIN MISTRAL_API_KEY AZURE_STORAGE_CONNECTION_STRING; do
     v="${!k:-}"
     if [ -n "$v" ]; then set_env "$k" "$v"; fi
   done
@@ -119,14 +121,25 @@ log "Checking configuration"
 ADMIN_EMAIL="$(get_env ADMIN_EMAIL)"
 SITE_DOMAIN="$(get_env SITE_DOMAIN)"
 SITE_DOMAIN="${SITE_DOMAIN#http://}"; SITE_DOMAIN="${SITE_DOMAIN#https://}"; SITE_DOMAIN="${SITE_DOMAIN%%/*}"
-for k in SECRET_KEY POSTGRES_PASSWORD ADMIN_PASSWORD; do
+for k in SECRET_KEY POSTGRES_PASSWORD; do
   [ -n "$(get_env "$k")" ] || die "$k is missing in deploy/.env (delete the file and run again to regenerate)"
 done
+GENERATED_PASSWORD=""
+if [ -z "$(get_env ADMIN_PASSWORD)" ] && [ "$YES" = 1 ]; then
+  GENERATED_PASSWORD="Adm!$(rand 8)7x"
+  set_env ADMIN_PASSWORD "$GENERATED_PASSWORD"
+fi
+ADMIN_PASSWORD="$(get_env ADMIN_PASSWORD)"
 [[ "$ADMIN_EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ ]] || die "Set a valid ADMIN_EMAIL in deploy/.env  (nano deploy/.env)"
 if [ -n "$SITE_DOMAIN" ] && [[ "$ADMIN_EMAIL" == *@example.com || "$ADMIN_EMAIL" == *@example.org ]]; then
   die "Let's Encrypt rejects example.com addresses - use a real ADMIN_EMAIL"
 fi
-ok "admin: $ADMIN_EMAIL"
+[ -n "$ADMIN_PASSWORD" ] || die "Set ADMIN_PASSWORD in deploy/.env  (nano deploy/.env)"
+[ "$ADMIN_PASSWORD" != "ChangeMe!123" ] || die "ADMIN_PASSWORD is still the example value - choose your own"
+[ "${#ADMIN_PASSWORD}" -ge 8 ] || die "ADMIN_PASSWORD must be at least 8 characters"
+[[ "$ADMIN_PASSWORD" =~ [A-Za-z] && "$ADMIN_PASSWORD" =~ [0-9] ]] || die "ADMIN_PASSWORD must contain letters and numbers"
+[[ "$ADMIN_PASSWORD" != *"'"* ]] || die "ADMIN_PASSWORD must not contain single quotes (')"
+ok "admin: $ADMIN_EMAIL (password from deploy/.env)"
 
 if [ -n "$SITE_DOMAIN" ]; then
   SITE_ADDRESS="$SITE_DOMAIN"
@@ -208,7 +221,12 @@ fi
 log "Solution Gallery is running"
 echo "  URL             : $PUBLIC_URL"
 echo "  Admin email     : $ADMIN_EMAIL"
-echo "  Initial password: $(get_env ADMIN_PASSWORD)   (you'll be asked to change it at first sign-in)"
+if [ -n "$GENERATED_PASSWORD" ]; then
+  echo "  Admin password  : $GENERATED_PASSWORD   (generated - stored as ADMIN_PASSWORD in deploy/.env)"
+else
+  echo "  Admin password  : the ADMIN_PASSWORD value in deploy/.env"
+fi
+echo "  Change admin    : edit ADMIN_EMAIL / ADMIN_PASSWORD in deploy/.env, then run this script again"
 echo
 echo "  Logs            : docker compose -f deploy/azure/docker-compose.yml logs -f app"
 echo "  Status          : docker compose -f deploy/azure/docker-compose.yml ps"

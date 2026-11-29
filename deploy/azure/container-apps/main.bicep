@@ -36,7 +36,7 @@ param pgAdminPassword string
 param adminEmail string
 
 @secure()
-@description('Bootstrap administrator password (must be changed at first sign-in).')
+@description('Administrator password (ADMIN_PASSWORD). Re-applied on every start - the only way to change it.')
 param adminPassword string
 
 @secure()

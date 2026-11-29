@@ -29,6 +29,7 @@ param(
   [string] $DnsLabel = "",
   [string] $Domain = "",              # optional custom domain (create a CNAME/A record to the VM first)
   [string] $SshAllowedCidr = "*",     # e.g. 203.0.113.10/32 - strongly recommended
+  [string] $AdminPassword = $env:SG_ADMIN_PASSWORD,   # prompted on the first deployment; on redeploys passing one changes it
   [string] $MistralApiKey = $env:MISTRAL_API_KEY,
   [switch] $SkipStorage               # use local disk / configure storage later in Admin -> Settings -> Storage
 )
@@ -44,6 +45,16 @@ function Invoke-Quiet([string] $exe) {
   $ErrorActionPreference = "Continue"
   try { $out = & $exe @args 2>$null } finally { $ErrorActionPreference = $prev }
   if ($LASTEXITCODE -eq 0) { return $out } else { return $null }
+}
+function Get-AdminPassword([string] $given) {
+  $pw = $given
+  if (-not $pw) {
+    $secure = Read-Host "Admin password for $AdminEmail (8+ chars, letters and numbers)" -AsSecureString
+    $pw = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+  }
+  if ($pw.Length -lt 8 -or $pw -notmatch '[A-Za-z]' -or $pw -notmatch '[0-9]') { throw "Admin password must be at least 8 characters and contain letters and numbers." }
+  if ($pw.Contains("'")) { throw "Admin password must not contain single quotes (')." }
+  return $pw
 }
 function Resolve-Tool([string] $name, [string] $preferred) {
   if ($preferred -and (Test-Path $preferred)) { return $preferred }
@@ -88,6 +99,7 @@ if (-not $SkipStorage) {
 # ------------------------------------------------------------------ virtual machine
 Step "Virtual machine $VmName ($VmSize)"
 $vmExists = Invoke-Quiet az vm show --name $VmName --resource-group $ResourceGroup --query name -o tsv
+if (-not $vmExists -or $AdminPassword) { $AdminPassword = Get-AdminPassword $AdminPassword }
 if (-not $vmExists) {
   Invoke-Az vm create --resource-group $ResourceGroup --name $VmName --location $Location `
     --image "Canonical:ubuntu-24_04-lts:server:latest" --size $VmSize `
@@ -119,6 +131,7 @@ if (Test-Path $archive) { Remove-Item $archive -Force }
 if ($LASTEXITCODE -ne 0) { throw "tar failed" }
 
 $lines = @(
+  "ADMIN_PASSWORD='$AdminPassword'",
   "SITE_DOMAIN='$site'",
   "ADMIN_EMAIL='$AdminEmail'",
   "MISTRAL_API_KEY='$MistralApiKey'",

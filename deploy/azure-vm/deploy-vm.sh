@@ -9,15 +9,18 @@
 #   -d <custom-domain>   optional (point a CNAME at the VM's DNS name first)
 #   -c <ssh-cidr>        restrict SSH, e.g. 203.0.113.10/32 (default: open)
 #   -k                   skip creating a Storage Account (configure later in Admin -> Settings -> Storage)
+#   -p <password>        admin password (or env SG_ADMIN_PASSWORD; prompted on the first deployment).
+#                        Optional on redeploys - passing one changes the admin password.
 # env: MISTRAL_API_KEY (optional)
 set -euo pipefail
 
 RG="" ADMIN_EMAIL="" LOCATION="westeurope" VM="solution-gallery-vm" SIZE="Standard_B2s" DOMAIN="" SSH_CIDR="*" SKIP_STORAGE=0
+ADMIN_PASSWORD="${SG_ADMIN_PASSWORD:-}"
 USER_NAME="azureuser"
-while getopts "g:e:l:n:s:d:c:k" opt; do
+while getopts "g:e:l:n:s:d:c:p:k" opt; do
   case $opt in
     g) RG=$OPTARG ;; e) ADMIN_EMAIL=$OPTARG ;; l) LOCATION=$OPTARG ;; n) VM=$OPTARG ;; s) SIZE=$OPTARG ;;
-    d) DOMAIN=$OPTARG ;; c) SSH_CIDR=$OPTARG ;; k) SKIP_STORAGE=1 ;; *) exit 2 ;;
+    d) DOMAIN=$OPTARG ;; c) SSH_CIDR=$OPTARG ;; p) ADMIN_PASSWORD=$OPTARG ;; k) SKIP_STORAGE=1 ;; *) exit 2 ;;
   esac
 done
 [ -n "$RG" ] && [ -n "$ADMIN_EMAIL" ] || { sed -n '2,13p' "$0"; exit 2; }
@@ -50,6 +53,7 @@ fi
 
 step "Virtual machine $VM ($SIZE)"
 if ! az vm show -n "$VM" -g "$RG" -o none 2>/dev/null; then
+  if [ -z "$ADMIN_PASSWORD" ]; then read -r -s -p "Admin password for $ADMIN_EMAIL (8+ chars, letters and numbers): " ADMIN_PASSWORD; echo; fi
   az vm create -g "$RG" -n "$VM" -l "$LOCATION" --image "Canonical:ubuntu-24_04-lts:server:latest" --size "$SIZE" \
     --admin-username "$USER_NAME" --generate-ssh-keys --public-ip-sku Standard --public-ip-address-dns-name "$DNS_LABEL" \
     --os-disk-size-gb 64 --storage-sku StandardSSD_LRS -o none
@@ -71,6 +75,7 @@ umask 077
 cat > "$TMP/deploy.env" <<ENV
 SITE_DOMAIN='$SITE'
 ADMIN_EMAIL='$ADMIN_EMAIL'
+ADMIN_PASSWORD='$ADMIN_PASSWORD'
 MISTRAL_API_KEY='${MISTRAL_API_KEY:-}'
 AZURE_STORAGE_CONNECTION_STRING='$CONN'
 ENV

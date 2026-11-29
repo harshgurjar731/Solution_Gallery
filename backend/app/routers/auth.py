@@ -71,6 +71,8 @@ def me(user: User = Depends(get_current_user)):
 
 @router.post("/change-password", status_code=204)
 def change_password(body: ChangePasswordIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if user.credentials_managed:
+        raise HTTPException(400, "This administrator's email and password are managed by the server configuration (ADMIN_EMAIL / ADMIN_PASSWORD in the env file). Change them there and restart.")
     if not verify_password(body.current_password, user.password_hash):
         raise HTTPException(400, "Current password is incorrect")
     if problem := password_problems(body.new_password):

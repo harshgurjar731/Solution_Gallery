@@ -78,6 +78,8 @@ def create_user(body: UserCreate, db: Session = Depends(get_db), admin: User = D
 def update_user(user_id: str, body: UserUpdate, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     user = db.get(User, user_id) or _404()
     data = body.model_dump(exclude_unset=True)
+    if user.credentials_managed and (data.get("is_admin") is False or data.get("is_active") is False):
+        raise HTTPException(400, "This administrator's email and password are managed by the server configuration (ADMIN_EMAIL / ADMIN_PASSWORD in the env file). Change them there and restart.")
     if user.id == admin.id and (data.get("is_admin") is False or data.get("is_active") is False):
         raise HTTPException(400, "You cannot remove your own admin rights or disable your own account")
     if "role_ids" in data:
@@ -91,6 +93,8 @@ def update_user(user_id: str, body: UserUpdate, db: Session = Depends(get_db), a
 @router.post("/users/{user_id}/reset-password")
 def reset_password(user_id: str, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     user = db.get(User, user_id) or _404()
+    if user.credentials_managed:
+        raise HTTPException(400, "This administrator's email and password are managed by the server configuration (ADMIN_EMAIL / ADMIN_PASSWORD in the env file). Change them there and restart.")
     temp = _temp_password()
     user.password_hash = hash_password(temp)
     user.must_change_password = True
@@ -102,6 +106,8 @@ def reset_password(user_id: str, db: Session = Depends(get_db), admin: User = De
 @router.delete("/users/{user_id}", status_code=204)
 def delete_user(user_id: str, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     user = db.get(User, user_id) or _404()
+    if user.credentials_managed:
+        raise HTTPException(400, "This administrator's email and password are managed by the server configuration (ADMIN_EMAIL / ADMIN_PASSWORD in the env file). Change them there and restart.")
     if user.id == admin.id:
         raise HTTPException(400, "You cannot delete your own account")
     db.delete(user)

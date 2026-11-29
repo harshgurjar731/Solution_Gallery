@@ -8,41 +8,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import func, select, text
+from sqlalchemy import text
 
+from .bootstrap import sync_managed_admin
 from .config import get_settings
-from .database import SessionLocal, engine
-from .models import User
+from .database import engine
 from .routers import ai, auth, files, gallery, projects, settings as settings_router, solutions, stats, uploads, users
-from .security import hash_password
 from .storage import get_storage
 
 settings = get_settings()
 logging.basicConfig(level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("solution_gallery")
-
-
-def bootstrap_admin() -> None:
-    with SessionLocal() as db:
-        has_admin = db.scalar(select(func.count()).select_from(User).where(User.is_admin.is_(True)))
-        if has_admin:
-            return
-        email = settings.admin_email.lower()
-        existing = db.execute(select(User).where(func.lower(User.email) == email)).scalar_one_or_none()
-        if existing:
-            existing.is_admin = True
-        else:
-            db.add(
-                User(
-                    email=email,
-                    full_name=settings.admin_name,
-                    password_hash=hash_password(settings.admin_password),
-                    is_admin=True,
-                    must_change_password=settings.is_production,
-                )
-            )
-        db.commit()
-        log.info("Bootstrap administrator ensured: %s", email)
 
 
 @asynccontextmanager
@@ -53,7 +29,7 @@ async def lifespan(_: FastAPI):
         from .database import Base
 
         Base.metadata.create_all(engine)
-    bootstrap_admin()
+    sync_managed_admin()  # ADMIN_EMAIL / ADMIN_PASSWORD from the env file
     try:
         storage = get_storage()
         log.info("Solution Gallery started (env=%s, storage=%s)", settings.environment, storage.config.backend)

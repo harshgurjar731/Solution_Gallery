@@ -91,6 +91,7 @@ function UserForm({ user, roles, onClose, onCreated }: { user: User | null; role
   });
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
   const isSelf = user?.id === me?.id;
+  const locked = isSelf || !!user?.credentials_managed;
 
   const save = useMutation({
     mutationFn: async () => {
@@ -153,8 +154,11 @@ function UserForm({ user, roles, onClose, onCreated }: { user: User | null; role
           <RolePicker roles={roles} value={form.role_ids} onChange={(v) => set("role_ids", v)} />
         </Field>
         <div className="space-y-4 rounded-2xl border border-line bg-surface-2/50 p-4 sm:col-span-2">
-          <Switch checked={form.is_admin} onChange={(v) => set("is_admin", v)} disabled={isSelf} label="Administrator" description="Full access to the admin console and every solution." />
-          <Switch checked={form.is_active} onChange={(v) => set("is_active", v)} disabled={isSelf} label="Active" description="Inactive users cannot sign in." />
+          {user?.credentials_managed && (
+            <p className="text-xs text-fg-subtle">Email, password, admin rights and status of this account come from ADMIN_EMAIL / ADMIN_PASSWORD in the server's env file.</p>
+          )}
+          <Switch checked={form.is_admin} onChange={(v) => set("is_admin", v)} disabled={locked} label="Administrator" description="Full access to the admin console and every solution." />
+          <Switch checked={form.is_active} onChange={(v) => set("is_active", v)} disabled={locked} label="Active" description="Inactive users cannot sign in." />
         </div>
       </div>
     </Modal>
@@ -251,6 +255,7 @@ export default function UsersPage() {
                         <div className="flex items-center gap-1.5 font-semibold">
                           {u.full_name}
                           {u.is_admin && <ShieldCheck className="h-4 w-4 text-brand-500" aria-label="Administrator" />}
+                          {u.credentials_managed && <Badge>env</Badge>}
                         </div>
                         <div className="truncate text-xs text-fg-subtle">{u.email}</div>
                       </div>
@@ -284,7 +289,7 @@ export default function UsersPage() {
                       <Button variant="ghost" size="icon-sm" title="Edit" aria-label={`Edit ${u.full_name}`} onClick={() => setEditing(u)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" title="Reset password" aria-label={`Reset password for ${u.full_name}`} onClick={() => setResetting(u)}>
+                      <Button variant="ghost" size="icon-sm" title={u.credentials_managed ? "Password is set in the server env file" : "Reset password"} aria-label={`Reset password for ${u.full_name}`} disabled={u.credentials_managed} onClick={() => setResetting(u)}>
                         <KeyRound className="h-4 w-4" />
                       </Button>
                       <Button
@@ -292,7 +297,7 @@ export default function UsersPage() {
                         size="icon-sm"
                         title="Delete"
                         aria-label={`Delete ${u.full_name}`}
-                        disabled={u.id === me?.id}
+                        disabled={u.id === me?.id || u.credentials_managed}
                         className="hover:bg-rose-500/10 hover:text-rose-600"
                         onClick={() => setDeleting(u)}
                       >

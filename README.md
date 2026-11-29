@@ -153,7 +153,7 @@ The script deploys [`deploy/azure/container-apps/main.bicep`](deploy/azure/conta
 | Storage Account + `solution-gallery` container | Private blob store with soft delete, accessed through read-only SAS URLs |
 | Log Analytics | Container logs |
 
-All secrets (signing key, database URL, storage connection string, Mistral key) are stored as **Container App secrets**. The script prints the bootstrap admin password, which must be changed at first sign-in.
+All secrets (signing key, database URL, storage connection string, Mistral key) are stored as **Container App secrets**. The admin email and password you pass (`-AdminEmail`, `-AdminPassword` / `SG_ADMIN_PASSWORD`) are stored as settings and re-applied on every start. Pass the same password on every redeploy; passing a different one changes it.
 
 **Redeploying after code changes:** run the script again with the same `SG_SECRET_KEY` and `SG_PG_PASSWORD` environment variables (the script prints them).
 
@@ -194,13 +194,13 @@ bash deploy/azure/deploy.sh
 
 | Setting | |
 |---|---|
-| `ADMIN_EMAIL` | **Required.** First admin login. Also used for Let's Encrypt notices |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | **Required.** The administrator's login, and the **only** place it is set: edit the values and run `deploy.sh` again to change it. Password: at least 8 characters with letters and numbers, no `'`. The email is also used for Let's Encrypt notices |
 | `SITE_DOMAIN` | Host name pointing at the VM, e.g. `solgallery-ab12.westeurope.cloudapp.azure.com`. If you leave it empty, the site is served over plain **HTTP** on the VM's IP (for testing only) |
 | `MISTRAL_API_KEY` | Optional. Turns on *Generate with AI* |
 | `AZURE_STORAGE_CONNECTION_STRING` | Optional. You can instead start on local disk and connect Blob Storage in **Admin → Settings → Storage** |
-| `SECRET_KEY`, `POSTGRES_PASSWORD`, `ADMIN_PASSWORD` | Generated on the first run. Don't change them afterwards |
+| `SECRET_KEY`, `POSTGRES_PASSWORD` | Generated on the first run. Don't change them afterwards |
 
-`deploy.sh` validates the settings. It then builds the image, starts the stack, waits until the app reports healthy, and schedules a **nightly database backup** (`~/solution-gallery-backups`, kept for 14 days). At the end it prints the URL and the initial admin password. **To deploy a new version**, update the code (`git pull`, or copy a new release) and run `bash deploy/azure/deploy.sh` again. Data, secrets and certificates are kept.
+`deploy.sh` validates the settings. It then builds the image, starts the stack, waits until the app reports healthy, and schedules a **nightly database backup** (`~/solution-gallery-backups`, kept for 14 days). At the end it prints the URL. **To deploy a new version**, update the code (`git pull`, or copy a new release) and run `bash deploy/azure/deploy.sh` again. Data, secrets and certificates are kept.
 
 Day-to-day commands, run from the project folder on the VM:
 
@@ -254,11 +254,12 @@ Run the same command again to deploy a new version.
 | `MAX_UPLOAD_MB` | `2048` | Maximum size per upload |
 | `MISTRAL_API_KEY` | — | Turns on *Generate with AI*, *Improve with AI* and tag suggestions |
 | `MISTRAL_MODEL` | `mistral-large-latest` | Any Mistral chat model |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | — | Bootstrap admin, created only when no admin exists yet |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | — | The configuration-managed administrator. Applied on **every start**: the account is created, or its email and password are updated to match. In production the default or a weak password stops the app from starting. The UI can't change these credentials |
 
 ## Security notes
 
 * Passwords are hashed with bcrypt. Sessions use an httpOnly, SameSite=Lax JWT cookie. Failed sign-ins are rate-limited.
+* The main administrator's credentials live only in configuration (`ADMIN_EMAIL` / `ADMIN_PASSWORD`). That account can't be deleted, demoted, deactivated or have its password changed or reset from the UI.
 * Users onboarded by an admin get a temporary password and must change it at first sign-in.
 * Storage credentials entered in the UI are encrypted at rest and never returned to the browser. Upload tickets are signed and scoped to one blob.
 * Blobs are never public. Each viewer gets a short-lived **read-only** SAS URL. Download links are only issued when that audience is allowed to download.

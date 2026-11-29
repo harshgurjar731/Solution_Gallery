@@ -34,6 +34,7 @@ class UserOut(ORM):
     organization: str | None = None
     job_title: str | None = None
     must_change_password: bool = False
+    credentials_managed: bool = False
     created_at: datetime
     last_login_at: datetime | None = None
     roles: list[RoleBrief] = []

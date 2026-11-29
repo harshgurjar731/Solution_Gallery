@@ -52,6 +52,13 @@ class User(Base):
 
     roles: Mapped[list["Role"]] = relationship(secondary=user_roles, back_populates="users", lazy="selectin")
 
+    @property
+    def credentials_managed(self) -> bool:
+        """True for the administrator whose email/password come from ADMIN_EMAIL / ADMIN_PASSWORD."""
+        from .bootstrap import is_managed
+
+        return is_managed(self)
+
 
 class Role(Base):
     """An audience group (e.g. 'Sales', 'Partner', 'Customer - BFSI') used for access & view configuration."""
