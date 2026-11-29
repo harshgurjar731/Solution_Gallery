@@ -71,7 +71,6 @@ umask 077
 cat > "$TMP/deploy.env" <<ENV
 SITE_DOMAIN='$SITE'
 ADMIN_EMAIL='$ADMIN_EMAIL'
-ACME_EMAIL='$ADMIN_EMAIL'
 MISTRAL_API_KEY='${MISTRAL_API_KEY:-}'
 AZURE_STORAGE_CONNECTION_STRING='$CONN'
 ENV
@@ -81,14 +80,15 @@ step "Waiting for SSH on $FQDN"
 for i in $(seq 1 30); do ssh "${SSH_OPTS[@]}" "$TARGET" true 2>/dev/null && break; [ "$i" = 30 ] && { echo "SSH not reachable" >&2; exit 1; }; sleep 10; done
 
 step "Uploading release"
-scp "${SSH_OPTS[@]}" "$TMP/release.tgz" "$TMP/deploy.env" "$ROOT/deploy/azure-vm/vm-setup.sh" "$TARGET:/tmp/"
+scp "${SSH_OPTS[@]}" "$TMP/release.tgz" "$TMP/deploy.env" "$ROOT/deploy/azure/install-release.sh" "$TARGET:/tmp/"
 
 step "Installing on the VM (first run: ~5-10 minutes)"
-ssh "${SSH_OPTS[@]}" "$TARGET" 'sudo bash /tmp/vm-setup.sh /tmp/release.tgz /tmp/deploy.env; rc=$?; rm -f /tmp/vm-setup.sh; exit $rc'
+ssh "${SSH_OPTS[@]}" "$TARGET" 'bash /tmp/install-release.sh /tmp/release.tgz /tmp/deploy.env; rc=$?; rm -f /tmp/install-release.sh; exit $rc'
 
 echo
 echo "Solution Gallery is live at https://$SITE"
 [ -n "$DOMAIN" ] && echo "Point DNS for $DOMAIN to $FQDN (CNAME) so the HTTPS certificate can be issued."
 echo "SSH  : ssh $TARGET"
-echo "Logs : ssh $TARGET 'cd /opt/solution-gallery/src && sudo docker compose -p solution-gallery logs -f app'"
+echo "Logs : ssh $TARGET 'cd ~/solution-gallery && docker compose -f deploy/azure/docker-compose.yml logs -f app'"
+echo "Settings: ~/solution-gallery/deploy/.env on the VM (edit it, then run: bash deploy/azure/deploy.sh)"
 [ "$SKIP_STORAGE" = 0 ] && echo "Blob storage: $STORAGE (manage in Admin -> Settings -> Storage)"

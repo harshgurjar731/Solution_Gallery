@@ -5,8 +5,9 @@
 .DESCRIPTION
   1. Creates (or reuses) a resource group, a Storage Account for assets and an Ubuntu VM with a public DNS name.
   2. Opens ports 80/443 (and 22, optionally restricted to your IP range).
-  3. Packages this repository, copies it to the VM over SSH and runs deploy/azure-vm/vm-setup.sh, which installs
-     Docker, generates secrets once, builds the image and starts Caddy (automatic Let's Encrypt certificate).
+  3. Packages this repository, copies it to ~/solution-gallery on the VM and runs the same steps as a manual setup:
+       bash deploy/azure/vm-setup.sh     (Docker + Compose, swap, automatic security updates)
+       bash deploy/azure/deploy.sh       (creates deploy/.env with random secrets once, builds, starts Caddy HTTPS)
   Re-run the same command to deploy a new version - data, secrets and certificates are preserved.
 
   Requirements on this machine: Azure CLI (az login), OpenSSH client (ssh/scp) and tar - all built into Windows 10/11.
@@ -120,7 +121,6 @@ if ($LASTEXITCODE -ne 0) { throw "tar failed" }
 $lines = @(
   "SITE_DOMAIN='$site'",
   "ADMIN_EMAIL='$AdminEmail'",
-  "ACME_EMAIL='$AdminEmail'",
   "MISTRAL_API_KEY='$MistralApiKey'",
   "AZURE_STORAGE_CONNECTION_STRING='$connection'"
 )
@@ -137,17 +137,18 @@ for ($i = 0; $i -lt 30; $i++) {
 if (-not $ready) { throw "Could not connect to $target over SSH" }
 
 Step "Uploading release"
-& $scp @sshOpts $archive $envFile "$root/deploy/azure-vm/vm-setup.sh" "$($target):/tmp/"
+& $scp @sshOpts $archive $envFile "$root/deploy/azure/install-release.sh" "$($target):/tmp/"
 if ($LASTEXITCODE -ne 0) { throw "scp failed" }
 Remove-Item $envFile -Force
 
 Step "Installing on the VM (first run: ~5-10 minutes)"
-& $ssh @sshOpts $target "sudo bash /tmp/vm-setup.sh /tmp/release.tgz /tmp/deploy.env; rc=`$?; rm -f /tmp/vm-setup.sh; exit `$rc"
+& $ssh @sshOpts $target "bash /tmp/install-release.sh /tmp/release.tgz /tmp/deploy.env; rc=`$?; rm -f /tmp/install-release.sh; exit `$rc"
 if ($LASTEXITCODE -ne 0) { throw "Remote setup failed - see output above" }
 
 Write-Host ""
 Write-Host "Solution Gallery is live at https://$site" -ForegroundColor Green
 if ($Domain) { Write-Host "Make sure DNS for $Domain points to $fqdn (CNAME) so the HTTPS certificate can be issued." -ForegroundColor Yellow }
 Write-Host "SSH            : ssh $target"
-Write-Host "Logs           : ssh $target 'cd /opt/solution-gallery/src && sudo docker compose -p solution-gallery logs -f app'"
+Write-Host "Logs           : ssh $target 'cd ~/solution-gallery && docker compose -f deploy/azure/docker-compose.yml logs -f app'"
+Write-Host "Settings file  : ~/solution-gallery/deploy/.env on the VM (edit it, then run: bash deploy/azure/deploy.sh)"
 if (-not $SkipStorage) { Write-Host "Blob storage   : $storageName (container 'solution-gallery'; manage in Admin -> Settings -> Storage)" }

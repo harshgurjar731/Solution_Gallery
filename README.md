@@ -134,16 +134,16 @@ You need the Azure CLI (`az login`). You don't need Docker locally, because the 
 
 ```powershell
 # PowerShell
-./deploy/azure/deploy.ps1 -ResourceGroup rg-solution-gallery -Location westeurope `
+./deploy/azure/container-apps/deploy.ps1 -ResourceGroup rg-solution-gallery -Location westeurope `
     -AdminEmail admin@yourcompany.com -MistralApiKey "<your-mistral-key>"
 ```
 
 ```bash
 # bash
-MISTRAL_API_KEY=<key> ./deploy/azure/deploy.sh rg-solution-gallery admin@yourcompany.com westeurope
+MISTRAL_API_KEY=<key> ./deploy/azure/container-apps/deploy.sh rg-solution-gallery admin@yourcompany.com westeurope
 ```
 
-The script deploys [`deploy/azure/main.bicep`](deploy/azure/main.bicep), which creates:
+The script deploys [`deploy/azure/container-apps/main.bicep`](deploy/azure/container-apps/main.bicep), which creates:
 
 | Resource | Purpose |
 |---|---|
@@ -159,30 +159,70 @@ All secrets (signing key, database URL, storage connection string, Mistral key) 
 
 ### Option 2: a single Azure VM (Docker + Caddy HTTPS)
 
-You need the Azure CLI (`az login`), plus `ssh`, `scp` and `tar` on your machine (all built into Windows 10/11).
+The VM runs three containers with Docker Compose: **Caddy** (automatic Let's Encrypt HTTPS), the **app**, and **PostgreSQL 16**. Everything is driven by two scripts in [`deploy/azure/`](deploy/azure/).
+
+**Prerequisites:** an Ubuntu 22.04/24.04 (or Debian 12) VM; inbound ports **22, 80 and 443** open in its network security group; and, for HTTPS, a DNS name pointing at the VM. The free Azure DNS label works: Public IP → Configuration → DNS name label.
+
+#### Manual setup on the VM
+
+```bash
+# 1. Connect to the VM
+ssh azureuser@<vm-dns-name-or-ip>
+
+# 2-3. Put the project on the VM, either with git ...
+git clone <your-repo-url> solution-gallery && cd solution-gallery
+#      ... or from Windows:  tar -czf release.tgz --exclude=node_modules --exclude=.venv --exclude=.git -C . .
+#                            scp release.tgz azureuser@<vm>:~   then on the VM:
+#                            mkdir solution-gallery && tar -xzf release.tgz -C solution-gallery && cd solution-gallery
+
+# 4. Install Docker + compose plugin + swap + auto security updates (repo script)
+bash deploy/azure/vm-setup.sh
+newgrp docker            # or log out and back in, so `docker` works without sudo
+
+# 5. Verify
+docker --version && docker compose version
+
+# 6. First run: creates deploy/.env with random secrets, then stops so you can fill in your settings
+bash deploy/azure/deploy.sh
+nano deploy/.env         # set ADMIN_EMAIL, SITE_DOMAIN and (optionally) MISTRAL_API_KEY
+
+# 7. Build and start everything
+bash deploy/azure/deploy.sh
+```
+
+`deploy/.env` (mode 600, never copied into the image):
+
+| Setting | |
+|---|---|
+| `ADMIN_EMAIL` | **Required.** First admin login. Also used for Let's Encrypt notices |
+| `SITE_DOMAIN` | Host name pointing at the VM, e.g. `solgallery-ab12.westeurope.cloudapp.azure.com`. If you leave it empty, the site is served over plain **HTTP** on the VM's IP (for testing only) |
+| `MISTRAL_API_KEY` | Optional. Turns on *Generate with AI* |
+| `AZURE_STORAGE_CONNECTION_STRING` | Optional. You can instead start on local disk and connect Blob Storage in **Admin → Settings → Storage** |
+| `SECRET_KEY`, `POSTGRES_PASSWORD`, `ADMIN_PASSWORD` | Generated on the first run. Don't change them afterwards |
+
+`deploy.sh` validates the settings. It then builds the image, starts the stack, waits until the app reports healthy, and schedules a **nightly database backup** (`~/solution-gallery-backups`, kept for 14 days). At the end it prints the URL and the initial admin password. **To deploy a new version**, update the code (`git pull`, or copy a new release) and run `bash deploy/azure/deploy.sh` again. Data, secrets and certificates are kept.
+
+Day-to-day commands, run from the project folder on the VM:
+
+```bash
+docker compose -f deploy/azure/docker-compose.yml ps            # status
+docker compose -f deploy/azure/docker-compose.yml logs -f app   # app logs (caddy: certificate issues)
+docker compose -f deploy/azure/docker-compose.yml restart app
+bash deploy/azure/backup.sh                                     # backup now
+```
+
+#### Fully automated from your PC
+
+[`deploy/azure-vm/deploy-vm.ps1`](deploy/azure-vm/deploy-vm.ps1) (or `deploy-vm.sh`) does all of the above for you. It creates the resource group, a private Storage Account and the VM with a DNS name, and opens the ports. It then copies the project to `~/solution-gallery` and runs the same `vm-setup.sh` and `deploy.sh` scripts non-interactively. You need the Azure CLI (`az login`) plus `ssh`, `scp` and `tar`, which are built into Windows 10/11.
 
 ```powershell
-# PowerShell
 ./deploy/azure-vm/deploy-vm.ps1 -ResourceGroup rg-solution-gallery-vm -AdminEmail admin@yourcompany.com `
     -SshAllowedCidr <your-public-ip>/32 -MistralApiKey "<your-mistral-key>"
 ```
 
 ```bash
-# bash
 MISTRAL_API_KEY=<key> ./deploy/azure-vm/deploy-vm.sh -g rg-solution-gallery-vm -e admin@yourcompany.com -c <your-ip>/32
 ```
-
-The script:
-
-1. Creates the resource group, a **Storage Account** (private, TLS 1.2, soft delete) and an **Ubuntu 24.04 VM** (`Standard_B2s`, 64 GB SSD) with a public DNS name like `solgallery-xxxx.<region>.cloudapp.azure.com`. It opens ports 80 and 443, and restricts SSH if you pass `-SshAllowedCidr`.
-2. Packages the repository, copies it to the VM over SSH, and runs [`deploy/azure-vm/vm-setup.sh`](deploy/azure-vm/vm-setup.sh). That script installs Docker, automatic security updates and swap. It generates the secrets **once** into `/opt/solution-gallery/.env` (mode 600), then builds and starts the stack:
-   * **Caddy**, with an automatic Let's Encrypt certificate and HTTP/3
-   * **App**
-   * **PostgreSQL 16**, with persistent volumes
-3. Installs a **nightly `pg_dump` backup** to `/opt/solution-gallery/backups`, kept for 14 days.
-4. Prints the URL and the temporary admin password.
-
-To deploy a new version, run the same command again. Data, secrets and certificates are kept. Useful options:
 
 | Option (PowerShell / bash) | What it does |
 |---|---|
@@ -191,14 +231,7 @@ To deploy a new version, run the same command again. Data, secrets and certifica
 | `-VmSize` / `-s` | Choose a different VM size |
 | `-Location` / `-l` | Choose a different region |
 
-Operating the VM:
-
-```bash
-ssh azureuser@<vm-dns-name>
-cd /opt/solution-gallery/src
-sudo docker compose -p solution-gallery --env-file ../.env -f deploy/azure-vm/docker-compose.vm.yml logs -f app
-sudo docker compose -p solution-gallery --env-file ../.env -f deploy/azure-vm/docker-compose.vm.yml ps
-```
+Run the same command again to deploy a new version.
 
 > **Other hosts:** the image is a standard Linux container that listens on `$PORT` (default 8000). It also runs on Azure App Service for Containers or AKS. Configure it with the environment variables in `.env.example`.
 
@@ -238,6 +271,7 @@ sudo docker compose -p solution-gallery --env-file ../.env -f deploy/azure-vm/do
 backend/   FastAPI app (app/), Alembic migrations, tests
 frontend/  React + TypeScript + Tailwind SPA
 docker/    container entrypoint (runs migrations, then uvicorn)
-deploy/    azure/     Container Apps: Bicep + deploy scripts
-           azure-vm/  single VM: provisioning scripts, VM bootstrap, compose + Caddy, backups
+deploy/    azure/                 VM: vm-setup.sh, deploy.sh, docker-compose.yml, Caddyfile, backup.sh
+           azure/container-apps/  Azure Container Apps: Bicep + deploy scripts
+           azure-vm/              provision a VM from your PC and run the scripts above remotely
 ```

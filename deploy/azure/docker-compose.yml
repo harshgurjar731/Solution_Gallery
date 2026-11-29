@@ -1,5 +1,6 @@
-# Production stack for a single Azure VM: Caddy (automatic HTTPS) -> app -> PostgreSQL.
-# Managed by vm-setup.sh; secrets live in /opt/solution-gallery/.env on the VM.
+# Solution Gallery on a single Azure VM: Caddy (automatic HTTPS) -> app -> PostgreSQL.
+# Started by deploy/azure/deploy.sh, which reads deploy/.env and computes SITE_ADDRESS,
+# PUBLIC_URL, COOKIE_SECURE, STORAGE_BACKEND and ACME_EMAIL.
 name: solution-gallery
 
 x-logging: &logging
@@ -14,7 +15,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: sg
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy/azure/deploy.sh}
       POSTGRES_DB: solution_gallery
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -29,23 +30,23 @@ services:
     build:
       context: ../..
       dockerfile: Dockerfile
-    image: solution-gallery:vm
+    image: solution-gallery:latest
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
       ENVIRONMENT: production
-      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
-      COOKIE_SECURE: "true"
+      SECRET_KEY: ${SECRET_KEY:?run deploy/azure/deploy.sh}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
       DATABASE_URL: postgresql://sg:${POSTGRES_PASSWORD}@db:5432/solution_gallery
       STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
       AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
       AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-solution-gallery}
-      AZURE_STORAGE_CORS_ORIGINS: https://${SITE_DOMAIN}
+      AZURE_STORAGE_CORS_ORIGINS: ${PUBLIC_URL:-}
       LOCAL_STORAGE_PATH: /app/data/blobs
-      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?run deploy/azure/deploy.sh}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?run deploy/azure/deploy.sh}
       MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
       MISTRAL_MODEL: ${MISTRAL_MODEL:-mistral-large-latest}
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
@@ -65,8 +66,8 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is required}
-      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is required}
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+      ACME_EMAIL: ${ACME_EMAIL:-${ADMIN_EMAIL}}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

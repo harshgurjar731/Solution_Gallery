@@ -3,7 +3,7 @@
   Deploys Solution Gallery to Azure Container Apps (no local Docker required - the image is built in ACR).
 
 .EXAMPLE
-  ./deploy/azure/deploy.ps1 -ResourceGroup rg-solution-gallery -Location westeurope -AdminEmail admin@contoso.com
+  ./deploy/azure/container-apps/deploy.ps1 -ResourceGroup rg-solution-gallery -Location westeurope -AdminEmail admin@contoso.com
 #>
 param(
   [Parameter(Mandatory = $true)] [string] $ResourceGroup,
@@ -14,7 +14,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$root = Resolve-Path "$PSScriptRoot/../.."
+$root = Resolve-Path "$PSScriptRoot/../../.."
 $bicep = Join-Path $PSScriptRoot "main.bicep"
 
 function New-Secret([int] $len = 48) {

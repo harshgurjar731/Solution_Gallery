@@ -1,0 +1,24 @@
+# SITE_ADDRESS is set by deploy.sh:
+#   a host name (e.g. solgallery-ab12.westeurope.cloudapp.azure.com) -> automatic Let's Encrypt HTTPS
+#   ":80" when SITE_DOMAIN is empty                                    -> plain HTTP (testing only)
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	reverse_proxy app:8000 {
+		# Streaming AI responses and large uploads in local-storage mode
+		flush_interval -1
+		transport http {
+			read_timeout 15m
+			write_timeout 15m
+		}
+	}
+}
