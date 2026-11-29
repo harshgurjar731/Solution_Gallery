@@ -35,21 +35,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("sg:unauthorized", handler);
   }, [qc]);
 
-  const login = useCallback(
-    async (email: string, password: string) => {
-      const user = await api.post<User>("/api/auth/login", { email, password });
-      qc.clear();
+  // Swap the session user and drop every other cached query (it belonged to the
+  // previous session). Never `qc.clear()` here: that also removes the ["me"]
+  // query the observer above is bound to, so the new user would be written to a
+  // fresh, unobserved cache entry and the UI wouldn't update until a reload.
+  const switchSession = useCallback(
+    (user: User | null) => {
       qc.setQueryData(["me"], user);
-      return user;
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
     },
     [qc],
   );
 
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const user = await api.post<User>("/api/auth/login", { email, password });
+      switchSession(user);
+      return user;
+    },
+    [switchSession],
+  );
+
   const logout = useCallback(async () => {
     await api.post("/api/auth/logout").catch(() => undefined);
-    qc.clear();
-    qc.setQueryData(["me"], null);
-  }, [qc]);
+    switchSession(null);
+  }, [switchSession]);
 
   return (
     <Ctx.Provider value={{ user: me.data ?? null, loading: me.isLoading, login, logout, refresh: me.refetch }}>
