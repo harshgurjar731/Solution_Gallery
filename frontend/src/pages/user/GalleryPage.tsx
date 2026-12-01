@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Film, Layers, Paperclip, Rocket, Search, SearchX, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { LoadError, useRetry } from "@/components/LoadError";
 import { Input } from "@/components/ui/Field";
 import { Badge, EmptyState, Skeleton } from "@/components/ui/Misc";
 import { api } from "@/lib/api";
@@ -98,6 +99,8 @@ export default function GalleryPage() {
 
   const firstName = user?.full_name.split(" ")[0];
   const total = solutions.data?.length ?? 0;
+  const { retrying, retry } = useRetry(solutions, projects);
+  const failed = total === 0 && (solutions.isError || retrying);
 
   return (
     <div className="animate-fade-in">
@@ -106,7 +109,13 @@ export default function GalleryPage() {
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-fuchsia-500/15 blur-3xl" />
         <div className="relative max-w-3xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/20 bg-brand-500/10 px-3 py-1 text-xs font-bold text-brand-700 dark:text-brand-300">
+          {/* Invisible, not removed, until the count is known: "0 solutions" would be wrong, and removing it would shift the page */}
+          <div
+            className={cn(
+              "mb-4 inline-flex items-center gap-2 rounded-full border border-brand-500/20 bg-brand-500/10 px-3 py-1 text-xs font-bold text-brand-700 dark:text-brand-300",
+              (failed || !solutions.data) && "invisible",
+            )}
+          >
             <Sparkles className="h-3.5 w-3.5" /> {total} solution{total === 1 ? "" : "s"} curated for you
           </div>
           <h1 className="text-3xl font-extrabold leading-tight sm:text-[40px]">
@@ -150,7 +159,9 @@ export default function GalleryPage() {
         </div>
       )}
 
-      {solutions.isLoading ? (
+      {failed ? (
+        <LoadError title="We couldn't load your solutions" retrying={retrying} onRetry={retry} />
+      ) : solutions.isLoading ? (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="overflow-hidden rounded-3xl border border-line bg-surface">

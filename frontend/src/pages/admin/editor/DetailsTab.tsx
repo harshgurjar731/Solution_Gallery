@@ -1,11 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Columns2, Eye, FileUp, Pencil, Rocket, Sparkles, Tags, Wand2, X } from "lucide-react";
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Markdown } from "@/components/Markdown";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { ConfirmDialog } from "@/components/ui/Modal";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/format";
 import type { Project, SolutionAdmin } from "@/lib/types";
@@ -50,44 +51,78 @@ function TagInput({ value, onChange }: { value: string[]; onChange: (v: string[]
   );
 }
 
-export function DetailsTab({ solution, onSaved }: { solution: SolutionAdmin | null; onSaved: (s: SolutionAdmin, created: boolean) => void }) {
+function toForm(s: SolutionAdmin | null, defaultProject = "") {
+  return {
+    project_id: s?.project.id ?? defaultProject,
+    name: s?.name ?? "",
+    tagline: s?.tagline ?? "",
+    industry: s?.industry ?? "",
+    tags: s?.tags ?? [],
+    try_url: s?.try_url ?? "",
+    description_md: s?.description_md ?? "",
+  };
+}
+
+type Form = ReturnType<typeof toForm>;
+
+/** Takes `next` for every field that still matches `base`, and keeps the fields edited since then. */
+function rebase(form: Form, base: Form, next: Form): Form {
+  const edited = (Object.keys(next) as (keyof Form)[]).filter((k) => JSON.stringify(form[k]) !== JSON.stringify(base[k]));
+  return { ...next, ...Object.fromEntries(edited.map((k) => [k, form[k]])) };
+}
+
+export function DetailsTab({
+  solution,
+  onSaved,
+  onDirtyChange,
+}: {
+  solution: SolutionAdmin | null;
+  onSaved: (s: SolutionAdmin, created: boolean) => void;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
   const [params] = useSearchParams();
   const projects = useQuery({ queryKey: ["projects"], queryFn: () => api.get<Project[]>("/api/admin/projects") });
   const ai = useAIStatus();
 
-  const initial = useMemo(
-    () => ({
-      project_id: solution?.project.id ?? params.get("project") ?? "",
-      name: solution?.name ?? "",
-      tagline: solution?.tagline ?? "",
-      industry: solution?.industry ?? "",
-      tags: solution?.tags ?? [],
-      try_url: solution?.try_url ?? "",
-      description_md: solution?.description_md ?? "",
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [solution?.id],
-  );
-  const [form, setForm] = useState(initial);
+  // `saved` is the latest version on the server: unsaved edits are measured against it, and Discard returns to it
+  const [saved, setSaved] = useState(() => toForm(solution, params.get("project") ?? ""));
+  const [form, setForm] = useState(saved);
+  const [source, setSource] = useState(solution);
+  if (solution && solution !== source) {
+    // The solution was saved or reloaded while this tab was open (or hidden)
+    const next = toForm(solution);
+    setSource(solution);
+    setSaved(next);
+    setForm((f) => rebase(f, saved, next));
+  }
   const [view, setView] = useState<"write" | "split" | "preview">("split");
   const [aiOpen, setAiOpen] = useState<null | "generate" | "improve">(null);
+  const [pendingImport, setPendingImport] = useState<{ name: string; text: string } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const projectId = form.project_id || (projects.data?.length === 1 ? projects.data[0]!.id : "");
-  const dirty = JSON.stringify({ ...form, project_id: projectId }) !== JSON.stringify(initial);
+  const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+  useLayoutEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
   const urlError = form.try_url && !/^https?:\/\/\S+$/i.test(form.try_url) ? "Enter a full URL starting with https://" : null;
 
   const save = useMutation({
-    mutationFn: async () => {
-      const body = { ...form, tagline: form.tagline || null, industry: form.industry || null, try_url: form.try_url || null };
+    mutationFn: async (submitted: Form) => {
+      const body = { ...submitted, tagline: submitted.tagline || null, industry: submitted.industry || null, try_url: submitted.try_url || null };
       if (solution) {
         const { project_id: _p, ...rest } = body;
         return api.patch<SolutionAdmin>(`/api/admin/solutions/${solution.id}`, rest);
       }
       return api.post<SolutionAdmin>("/api/admin/solutions", { ...body, project_id: projectId });
     },
-    onSuccess: (d) => {
+    onSuccess: (d, submitted) => {
+      // Use the server's version of what was sent (it tidies tags), but keep anything typed during the save
+      const next = toForm(d);
+      setSaved(next);
+      setForm((f) => rebase(f, submitted, next));
       toast.success(solution ? "Changes saved" : "Solution created — now add your demo videos and assets");
       onSaved(d, !solution);
     },
@@ -110,13 +145,17 @@ export function DetailsTab({ solution, onSaved }: { solution: SolutionAdmin | nu
 
   async function importMarkdown(file: File) {
     if (file.size > 2 * 1024 * 1024) return toast.error("Markdown file is too large (max 2 MB)");
-    const text = await file.text();
-    if (form.description_md.trim() && !window.confirm("Replace the current description with the uploaded file?")) return;
+    const imported = { name: file.name, text: await file.text() };
+    if (form.description_md.trim()) setPendingImport(imported);
+    else applyImport(imported);
+  }
+
+  function applyImport({ name, text }: { name: string; text: string }) {
     set("description_md", text);
     // Pull the first H1 as name if empty
     const h1 = text.match(/^#\s+(.+)$/m)?.[1];
     if (!form.name && h1) set("name", h1.trim());
-    toast.success(`Imported ${file.name}`);
+    toast.success(`Imported ${name}`);
   }
 
   const canSave = form.name.trim() && projectId && !urlError && (dirty || !solution);
@@ -231,11 +270,11 @@ export function DetailsTab({ solution, onSaved }: { solution: SolutionAdmin | nu
           </span>
           <div className="flex gap-2">
             {dirty && solution && (
-              <Button variant="ghost" onClick={() => setForm(initial)}>
+              <Button variant="ghost" onClick={() => setForm(saved)}>
                 Discard
               </Button>
             )}
-            <Button loading={save.isPending} disabled={!canSave} onClick={() => save.mutate()}>
+            <Button loading={save.isPending} disabled={!canSave} onClick={() => save.mutate(form)}>
               {solution ? "Save changes" : "Create solution"}
             </Button>
           </div>
@@ -250,6 +289,14 @@ export function DetailsTab({ solution, onSaved }: { solution: SolutionAdmin | nu
         tagline={form.tagline}
         existing={form.description_md}
         onApply={(md) => set("description_md", md)}
+      />
+      <ConfirmDialog
+        open={!!pendingImport}
+        onClose={() => setPendingImport(null)}
+        onConfirm={() => applyImport(pendingImport!)}
+        title="Replace the description?"
+        message={`The current description will be replaced with ${pendingImport?.name}.`}
+        confirmLabel="Replace"
       />
     </div>
   );

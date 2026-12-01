@@ -1,33 +1,43 @@
 import { AlertTriangle, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/format";
 import { Button } from "./Button";
+
+/** Screen readers need a name for every dialog: a `title`, or the id of a heading in its content. */
+type ModalName = { title: Exclude<ReactNode, boolean | null | undefined>; labelledBy?: undefined } | { title?: undefined; labelledBy: string };
 
 export function Modal({
   open,
   onClose,
   title,
+  labelledBy,
+  badge,
   description,
+  describedBy,
   children,
   footer,
   size = "md",
-  bare,
-}: {
+}: ModalName & {
   open: boolean;
   onClose: () => void;
-  title?: ReactNode;
+  /** Shown beside the title, but not part of the dialog's name: screen readers could run the two together. */
+  badge?: ReactNode;
   description?: ReactNode;
+  /** The id of text in the content that explains the dialog, if it has no `description`. */
+  describedBy?: string;
   children?: ReactNode;
   footer?: ReactNode;
   size?: "sm" | "md" | "lg" | "xl" | "full";
-  bare?: boolean;
 }) {
+  const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
-  useEffect(() => {
+  // A layout effect, so focus moves in the same update that opens the dialog: an early key press
+  // can't reach the page behind it
+  useLayoutEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
@@ -51,10 +61,8 @@ export function Modal({
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    requestAnimationFrame(() => {
-      const target = panel.current?.querySelector<HTMLElement>("[data-autofocus], input, textarea, select") ?? panel.current;
-      target?.focus();
-    });
+    const target = panel.current?.querySelector<HTMLElement>("[data-autofocus], input, textarea, select") ?? panel.current;
+    target?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
@@ -73,25 +81,35 @@ export function Modal({
         ref={panel}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === "string" ? title : undefined}
+        aria-labelledby={labelledBy ?? `${id}-title`}
+        aria-describedby={describedBy ?? (description ? `${id}-description` : undefined)}
         tabIndex={-1}
         className={cn(
           "relative flex max-h-[92vh] w-full animate-scale-in flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl outline-none sm:rounded-3xl",
           widths[size],
         )}
       >
-        {!bare && (title || description) && (
+        {title && (
           <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
             <div className="min-w-0">
-              {title && <h2 className="text-lg font-bold text-fg">{title}</h2>}
-              {description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
+              <div className="flex items-center gap-3">
+                <h2 id={`${id}-title`} className="text-lg font-bold text-fg">
+                  {title}
+                </h2>
+                {badge}
+              </div>
+              {description && (
+                <p id={`${id}-description`} className="mt-1 text-sm text-fg-muted">
+                  {description}
+                </p>
+              )}
             </div>
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close dialog">
               <X className="h-4 w-4" />
             </Button>
           </div>
         )}
-        <div className={cn("min-h-0 flex-1 overflow-y-auto", !bare && "px-6 py-5")}>{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
         {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-2/50 px-6 py-4">{footer}</div>}
       </div>
     </div>,
@@ -99,6 +117,7 @@ export function Modal({
   );
 }
 
+/** Cancel has focus first, whatever the action, so an extra Enter press never confirms it. */
 export function ConfirmDialog({
   open,
   onClose,
@@ -117,20 +136,22 @@ export function ConfirmDialog({
   danger?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  const id = useId();
   return (
     <Modal
       open={open}
       onClose={onClose}
       size="sm"
+      labelledBy={`${id}-title`}
+      describedBy={`${id}-message`}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" data-autofocus onClick={onClose}>
             Cancel
           </Button>
           <Button
             variant={danger ? "danger" : "primary"}
             loading={busy}
-            data-autofocus
             onClick={async () => {
               setBusy(true);
               try {
@@ -151,8 +172,12 @@ export function ConfirmDialog({
           <AlertTriangle className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-base font-bold">{title}</h2>
-          <div className="mt-1 text-sm text-fg-muted">{message}</div>
+          <h2 id={`${id}-title`} className="text-base font-bold">
+            {title}
+          </h2>
+          <div id={`${id}-message`} className="mt-1 text-sm text-fg-muted">
+            {message}
+          </div>
         </div>
       </div>
     </Modal>

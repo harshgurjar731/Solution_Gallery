@@ -132,12 +132,8 @@ export function AssetViewer({
       open
       onClose={onClose}
       size="full"
-      title={
-        <span className="flex items-center gap-3">
-          {asset.title}
-          <Badge tone="brand">{meta.label}</Badge>
-        </span>
-      }
+      title={asset.title}
+      badge={<Badge tone="brand">{meta.label}</Badge>}
       description={[asset.file_name, asset.size_bytes ? formatBytes(asset.size_bytes) : null].filter(Boolean).join(" · ") || asset.description}
       footer={
         <>

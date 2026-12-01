@@ -47,8 +47,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
       <div className="m-3 overflow-hidden rounded-2xl bg-brand-gradient p-4 text-white shadow-glow">
-        <div className="text-sm font-bold">Customer view</div>
-        <p className="mt-1 text-xs text-white/80">See the gallery exactly as your audience does.</p>
+        <div className="text-sm font-bold">Admin view</div>
+        <p className="mt-1 text-xs text-white/80">Shows every published solution. To check what an audience sees, use a solution's Preview tab.</p>
         <Link
           to="/"
           onClick={onNavigate}

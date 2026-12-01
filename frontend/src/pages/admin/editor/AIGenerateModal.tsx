@@ -82,9 +82,9 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
             <Sparkles className="h-4 w-4" />
           </span>
           Generate with AI
-          {status.data && <Badge tone="brand">{status.data.provider} · {status.data.model}</Badge>}
         </span>
       }
+      badge={status.data && <Badge tone="brand">{status.data.provider} · {status.data.model}</Badge>}
       description="Describe the solution in your own words — Mistral AI turns it into a polished, customer-ready description."
       footer={
         <>

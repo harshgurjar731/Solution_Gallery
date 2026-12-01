@@ -1,7 +1,8 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AdminLayout } from "./components/layout/AdminLayout";
 import { AppShell } from "./components/layout/AppShell";
+import { SessionExpiredDialog } from "./components/SessionExpiredDialog";
 import { PageLoader } from "./components/ui/Misc";
 import { useAuth } from "./lib/auth";
 import AccountPage, { ForcePasswordChange } from "./pages/AccountPage";
@@ -18,16 +19,18 @@ const RolesPage = lazy(() => import("./pages/admin/RolesPage"));
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
 
 function RequireAuth({ children, admin }: { children: ReactNode; admin?: boolean }) {
-  const { user, loading } = useAuth();
+  const { user, loading, sessionExpired } = useAuth();
   const loc = useLocation();
   if (loading) return <PageLoader />;
   if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
   if (admin && !user.is_admin) return <Navigate to="/" replace />;
   return (
-    <>
+    // Keyed by user, so if the user changes, the page starts fresh and can't show the previous user's unsaved edits
+    <Fragment key={user.id}>
       {children}
       {user.must_change_password && <ForcePasswordChange />}
-    </>
+      {sessionExpired && <SessionExpiredDialog />}
+    </Fragment>
   );
 }
 

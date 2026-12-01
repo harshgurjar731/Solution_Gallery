@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Activity, AlertTriangle, ArrowRight, Eye, FolderKanban, HardDrive, Layers, Plus, Rocket, UserPlus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
+import { LoadError, useRetry } from "@/components/LoadError";
 import { ButtonLink } from "@/components/ui/Button";
 import { Avatar, PageHeader, Skeleton } from "@/components/ui/Misc";
 import { api } from "@/lib/api";
@@ -28,11 +29,13 @@ function StatCard({ label, value, sub, icon: Icon, accent }: { label: string; va
 export default function Dashboard() {
   useDocumentTitle("Admin dashboard");
   const { user } = useAuth();
-  const { data, isLoading } = useQuery({ queryKey: ["stats"], queryFn: () => api.get<Stats>("/api/admin/stats") });
+  const stats = useQuery({ queryKey: ["stats"], queryFn: () => api.get<Stats>("/api/admin/stats") });
+  const { data } = stats;
   const storage = useQuery({
     queryKey: ["storage-settings"],
     queryFn: () => api.get<{ backend: string; healthy: boolean }>("/api/admin/settings/storage"),
   });
+  const { retrying, retry } = useRetry(stats, storage);
   const maxViews = Math.max(1, ...(data?.top_solutions.map((t) => t.views) ?? [1]));
 
   return (
@@ -69,7 +72,9 @@ export default function Dashboard() {
         </Link>
       )}
 
-      {isLoading || !data ? (
+      {!data && (stats.isError || retrying) ? (
+        <LoadError title="We couldn't load your dashboard" retrying={retrying} onRetry={retry} />
+      ) : !data ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-32 rounded-2xl" />

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Check, Plus, Shield, ShieldCheck, Trash2, User as UserIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Select, Switch } from "@/components/ui/Field";
@@ -111,16 +111,39 @@ function GrantCard({
   );
 }
 
-export function AccessTab({ solution, onSaved }: { solution: SolutionAdmin; onSaved: () => void }) {
+export function AccessTab({
+  solution,
+  onSaved,
+  onDirtyChange,
+}: {
+  solution: SolutionAdmin;
+  onSaved: (grants: Grant[]) => void;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
   const roles = useQuery({ queryKey: ["roles"], queryFn: () => api.get<Role[]>("/api/admin/roles") });
   const users = useQuery({ queryKey: ["users"], queryFn: () => api.get<User[]>("/api/admin/users") });
   const [grants, setGrants] = useState<Grant[]>(() => solution.grants.map((g) => ({ ...g })));
+  const [source, setSource] = useState(solution);
+  if (solution !== source) {
+    // The solution changed while this tab was open (or hidden). Keep unsaved access changes, minus deleted assets.
+    const assetIds = new Set(solution.assets.map((a) => a.id));
+    setSource(solution);
+    setGrants((all) =>
+      sameGrants(all, source.grants)
+        ? solution.grants.map((g) => ({ ...g }))
+        : all.map((g) => ({ ...g, asset_ids: g.asset_ids.filter((x) => assetIds.has(x)) })),
+    );
+  }
   const [adding, setAdding] = useState("");
   const [saving, setSaving] = useState(false);
 
   const roleMap = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r])), [roles.data]);
   const userMap = useMemo(() => new Map((users.data ?? []).map((u) => [u.id, u])), [users.data]);
-  const dirty = JSON.stringify(grants.map(strip)) !== JSON.stringify(solution.grants.map(strip));
+  const dirty = !sameGrants(grants, solution.grants);
+  useLayoutEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
 
   const availableRoles = (roles.data ?? []).filter((r) => !grants.some((g) => g.role_id === r.id));
   const availableUsers = (users.data ?? []).filter((u) => !u.is_admin && u.is_active && !grants.some((g) => g.user_id === u.id));
@@ -135,9 +158,9 @@ export function AccessTab({ solution, onSaved }: { solution: SolutionAdmin; onSa
   const save = async () => {
     setSaving(true);
     try {
-      await api.put(`/api/admin/solutions/${solution.id}/grants`, { grants: grants.map(strip) });
+      const saved = await api.put<Grant[]>(`/api/admin/solutions/${solution.id}/grants`, { grants: grants.map(strip) });
       toast.success("Access & views saved");
-      onSaved();
+      onSaved(saved);
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {
@@ -231,6 +254,12 @@ export function AccessTab({ solution, onSaved }: { solution: SolutionAdmin; onSa
       </div>
     </div>
   );
+}
+
+/** Ignores order: the server may not return grants in the order they were saved. */
+function sameGrants(a: Grant[], b: Grant[]) {
+  const key = (all: Grant[]) => JSON.stringify(all.map((g) => JSON.stringify(strip(g))).sort());
+  return key(a) === key(b);
 }
 
 function strip(g: Grant) {

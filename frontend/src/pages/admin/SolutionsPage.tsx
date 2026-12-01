@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Film, Layers, Paperclip, Plus, Rocket, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { LoadError, useRetry } from "@/components/LoadError";
 import { ButtonLink } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { Badge, EmptyState, PageHeader, Skeleton, Tabs } from "@/components/ui/Misc";
@@ -33,6 +34,12 @@ export default function SolutionsPage() {
 
   const scoped = all.filter((s) => !projectId || s.project.id === projectId);
 
+  // With no solutions, the projects decide what the empty page says, so it needs both to have loaded
+  const { retrying, retry } = useRetry(list, projects);
+  const failed = all.length === 0 && (list.isError || projects.isError || retrying);
+  const loading = all.length === 0 && (list.isLoading || projects.isLoading);
+  const count = (n: number) => (list.data && !failed ? n : undefined);
+
   return (
     <div className="animate-fade-in">
       <PageHeader
@@ -51,9 +58,9 @@ export default function SolutionsPage() {
           value={status}
           onChange={setStatus}
           tabs={[
-            { value: "all", label: "All", count: scoped.length },
-            { value: "published", label: "Published", count: scoped.filter((s) => s.status === "published").length },
-            { value: "draft", label: "Drafts", count: scoped.filter((s) => s.status === "draft").length },
+            { value: "all", label: "All", count: count(scoped.length) },
+            { value: "published", label: "Published", count: count(scoped.filter((s) => s.status === "published").length) },
+            { value: "draft", label: "Drafts", count: count(scoped.filter((s) => s.status === "draft").length) },
           ]}
         />
         <div className="flex flex-1 flex-col gap-3 sm:flex-row lg:justify-end">
@@ -81,7 +88,9 @@ export default function SolutionsPage() {
         </div>
       </div>
 
-      {list.isLoading ? (
+      {failed ? (
+        <LoadError title="We couldn't load your solutions" retrying={retrying} onRetry={retry} />
+      ) : loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24 rounded-2xl" />

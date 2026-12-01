@@ -3,18 +3,31 @@ import { ChevronLeft, Eye, FileText, FolderTree, Paperclip, ShieldCheck, Trash2,
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { UnsavedChangesGuard } from "@/components/UnsavedChangesGuard";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Badge, EmptyState, PageLoader, Tabs } from "@/components/ui/Misc";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { api, errorMessage } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/theme";
-import type { SolutionAdmin } from "@/lib/types";
+import type { Grant, SolutionAdmin } from "@/lib/types";
+import { setUnsavedChanges } from "@/lib/unsaved";
 import { AccessTab } from "./editor/AccessTab";
 import { AssetsTab } from "./editor/AssetsTab";
 import { DetailsTab } from "./editor/DetailsTab";
 import { PreviewTab } from "./editor/PreviewTab";
 
 type Tab = "details" | "assets" | "access" | "preview";
+
+function tabLabel(label: string, unsaved: boolean) {
+  if (!unsaved) return label;
+  return (
+    <>
+      {label}
+      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" title="Unsaved changes" aria-hidden />
+      <span className="sr-only">(unsaved changes)</span>
+    </>
+  );
+}
 
 export default function SolutionEditor() {
   const { id } = useParams<{ id: string }>();
@@ -23,12 +36,16 @@ export default function SolutionEditor() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>("details");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [detailsDirty, setDetailsDirty] = useState(false);
+  const [accessDirty, setAccessDirty] = useState(false);
 
   const q = useQuery({ queryKey: ["admin-solution", id], queryFn: () => api.get<SolutionAdmin>(`/api/admin/solutions/${id}`), enabled: !isNew });
   const s = q.data;
   useDocumentTitle(isNew ? "New solution" : s?.name);
 
   const setData = (next: SolutionAdmin) => {
+    // Stop any reload that started before this save, so it can't bring back the older version
+    void qc.cancelQueries({ queryKey: ["admin-solution", next.id] });
     qc.setQueryData(["admin-solution", next.id], next);
     qc.invalidateQueries({ queryKey: ["admin-solutions"] });
     qc.invalidateQueries({ queryKey: ["projects"] });
@@ -38,6 +55,10 @@ export default function SolutionEditor() {
     qc.invalidateQueries({ queryKey: ["admin-solution", id] });
     qc.invalidateQueries({ queryKey: ["admin-solutions"] });
     qc.invalidateQueries({ queryKey: ["gallery"] });
+  };
+  const setGrants = (grants: Grant[]) => {
+    qc.setQueryData<SolutionAdmin>(["admin-solution", id], (old) => old && { ...old, grants });
+    refresh();
   };
 
   const publish = useMutation({
@@ -106,32 +127,40 @@ export default function SolutionEditor() {
             value={tab}
             onChange={setTab}
             tabs={[
-              { value: "details", label: "Details", icon: FileText },
+              { value: "details", label: tabLabel("Details", detailsDirty), icon: FileText },
               { value: "assets", label: "Assets", icon: Paperclip, count: s.assets.length },
-              { value: "access", label: "Access & views", icon: ShieldCheck, count: s.grants.length },
+              { value: "access", label: tabLabel("Access & views", accessDirty), icon: ShieldCheck, count: s.grants.length },
               { value: "preview", label: "Preview", icon: Eye },
             ]}
           />
         </div>
       )}
 
-      {(isNew || tab === "details") && (
+      {/* Details, and Access while it has unsaved changes, are only hidden on other tabs so edits aren't lost */}
+      <div hidden={!isNew && tab !== "details"}>
         <DetailsTab
           key={s?.id ?? "new"}
           solution={s ?? null}
+          onDirtyChange={setDetailsDirty}
           onSaved={(d, created) => {
             setData(d);
             if (created) {
+              setUnsavedChanges(false);
               navigate(`/admin/solutions/${d.id}`, { replace: true });
               setTab("assets");
             }
           }}
         />
-      )}
+      </div>
       {s && tab === "assets" && <AssetsTab solution={s} onChange={refresh} />}
-      {s && tab === "access" && <AccessTab solution={s} onSaved={refresh} />}
+      {s && (tab === "access" || accessDirty) && (
+        <div hidden={tab !== "access"}>
+          <AccessTab key={s.id} solution={s} onSaved={setGrants} onDirtyChange={setAccessDirty} />
+        </div>
+      )}
       {s && tab === "preview" && <PreviewTab solution={s} />}
 
+      <UnsavedChangesGuard dirty={detailsDirty || accessDirty} />
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
@@ -143,6 +172,7 @@ export default function SolutionEditor() {
             qc.invalidateQueries({ queryKey: ["admin-solutions"] });
             qc.invalidateQueries({ queryKey: ["projects"] });
             toast.success("Solution deleted");
+            setUnsavedChanges(false);
             navigate("/admin/solutions");
           } catch (e) {
             toast.error(errorMessage(e));

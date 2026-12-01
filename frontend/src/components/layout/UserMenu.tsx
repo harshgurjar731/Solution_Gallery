@@ -4,7 +4,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
+import { hasUnsavedChanges, setUnsavedChanges } from "@/lib/unsaved";
 import { Avatar } from "../ui/Misc";
+import { ConfirmDialog } from "../ui/Modal";
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { dark, toggle } = useTheme();
@@ -23,7 +25,9 @@ export function ThemeToggle({ className }: { className?: string }) {
 export function UserMenu({ compact }: { compact?: boolean }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -38,12 +42,19 @@ export function UserMenu({ compact }: { compact?: boolean }) {
     };
   }, [open]);
 
+  const signOut = async () => {
+    setUnsavedChanges(false);
+    await logout();
+    navigate("/login");
+  };
+
   if (!user) return null;
   const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg";
 
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={trigger}
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -79,15 +90,25 @@ export function UserMenu({ compact }: { compact?: boolean }) {
           <button
             role="menuitem"
             className={cn(item, "hover:bg-rose-500/10 hover:text-rose-600")}
-            onClick={async () => {
-              await logout();
-              navigate("/login");
+            onClick={() => {
+              if (!hasUnsavedChanges()) return void signOut();
+              setOpen(false);
+              trigger.current?.focus(); // this menu item is about to go, so the dialog needs somewhere to return focus to
+              setConfirmSignOut(true);
             }}
           >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmSignOut}
+        onClose={() => setConfirmSignOut(false)}
+        onConfirm={signOut}
+        title="Sign out without saving?"
+        message="Your unsaved changes will be lost."
+        confirmLabel="Sign out"
+      />
     </div>
   );
 }
