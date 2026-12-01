@@ -54,7 +54,7 @@ function GrantCard({
 
       <div className="grid gap-6 p-5 lg:grid-cols-[280px_1fr]">
         <div className="space-y-4">
-          <Switch checked={grant.show_description} onChange={(v) => set("show_description", v)} label="Show description" description="Full markdown write-up" />
+          <Switch checked={grant.show_description} onChange={(v) => set("show_description", v)} label="Show description" description="The full write-up" />
           <Switch checked={grant.show_try_url} onChange={(v) => set("show_try_url", v)} label="Show 'Try out' button" description={solution.try_url ? "Opens the live demo" : "No try-out link configured"} disabled={!solution.try_url} />
           <Switch checked={grant.allow_download} onChange={(v) => set("allow_download", v)} label="Allow downloads" description="Otherwise view-only" />
         </div>

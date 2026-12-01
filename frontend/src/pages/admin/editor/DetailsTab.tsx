@@ -96,6 +96,8 @@ export function DetailsTab({
     setSaved(next);
     setForm((f) => rebase(f, saved, next));
   }
+  // Only once we know: if the check fails, the AI dialog explains any problem
+  const aiOff = ai.data && !ai.data.enabled ? "Your server isn't set up for AI yet" : undefined;
   const [view, setView] = useState<"write" | "split" | "preview">("split");
   const [aiOpen, setAiOpen] = useState<null | "generate" | "improve">(null);
   const [pendingImport, setPendingImport] = useState<{ name: string; text: string } | null>(null);
@@ -145,7 +147,7 @@ export function DetailsTab({
   });
 
   async function importMarkdown(file: File) {
-    if (file.size > 2 * 1024 * 1024) return toast.error("Markdown file is too large (max 2 MB)");
+    if (file.size > 2 * 1024 * 1024) return toast.error("This file is too large (max 2 MB)");
     const imported = { name: file.name, text: await file.text() };
     if (form.description_md.trim()) setPendingImport(imported);
     else applyImport(imported);
@@ -166,7 +168,7 @@ export function DetailsTab({
       {/* Meta */}
       <div className="card h-fit space-y-5 p-6">
         <h2 className="font-bold">Solution details</h2>
-        <Field label="Project" htmlFor="proj" required hint={solution ? "Project can't be changed after creation (it defines the storage folder)." : undefined}>
+        <Field label="Project" htmlFor="proj" required hint={solution ? "You can't change the project after creating the solution." : undefined}>
           <Select id="proj" value={projectId} onChange={(e) => set("project_id", e.target.value)} disabled={!!solution}>
             <option value="" disabled>
               Select a project…
@@ -219,9 +221,9 @@ export function DetailsTab({
             size="sm"
             label="Add or improve"
             actions={[
-              { label: "Upload .md", icon: FileUp, onSelect: () => fileRef.current?.click() },
-              { label: "Generate with AI", icon: Sparkles, onSelect: () => setAiOpen("generate") },
-              ...(form.description_md.trim() ? [{ label: "Improve with AI", icon: Wand2, onSelect: () => setAiOpen("improve") }] : []),
+              { label: "Upload a text file", icon: FileUp, onSelect: () => fileRef.current?.click() },
+              { label: "Generate with AI", icon: Sparkles, disabledReason: aiOff, onSelect: () => setAiOpen("generate") },
+              ...(form.description_md.trim() ? [{ label: "Improve with AI", icon: Wand2, disabledReason: aiOff, onSelect: () => setAiOpen("improve") }] : []),
             ]}
           />
           <div className="ml-1 hidden rounded-lg border border-line bg-surface-2 p-0.5 sm:flex" role="group" aria-label="Editor layout">
@@ -258,14 +260,14 @@ export function DetailsTab({
               {form.description_md.trim() ? (
                 <Markdown>{form.description_md}</Markdown>
               ) : (
-                <p className="text-sm text-fg-subtle">Live preview appears here. Upload a markdown file or let AI draft one for you.</p>
+                <p className="text-sm text-fg-subtle">Your preview appears here as you write.{!aiOff && " You can also upload a text file or draft it with AI."}</p>
               )}
             </div>
           )}
         </div>
         <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur">
           <span className="text-xs text-fg-subtle">
-            {form.description_md.trim().split(/\s+/).filter(Boolean).length} words · stored as <code>content/description.md</code>
+            {form.description_md.trim().split(/\s+/).filter(Boolean).length} words
           </span>
           <div className="flex gap-2">
             {dirty && solution && (

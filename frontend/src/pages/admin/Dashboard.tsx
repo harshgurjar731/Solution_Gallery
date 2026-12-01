@@ -36,6 +36,8 @@ export default function Dashboard() {
     queryFn: () => api.get<{ backend: string; healthy: boolean }>("/api/admin/settings/storage"),
   });
   const { retrying, retry } = useRetry(stats, storage);
+  // Unknown until it loads, so then only the size is shown
+  const location = { azure: " in Azure Blob Storage", local: " on this server" }[storage.data?.backend ?? ""] ?? "";
   const maxViews = Math.max(1, ...(data?.top_solutions.map((t) => t.views) ?? [1]));
 
   return (
@@ -63,8 +65,7 @@ export default function Dashboard() {
         >
           <AlertTriangle className="h-5 w-5 shrink-0 text-amber-500" />
           <span className="flex-1">
-            <b>{storage.data.healthy ? "Files are stored on local disk." : "Storage is unreachable."}</b> Connect Azure Blob Storage to enable direct browser uploads and durable,
-            scalable asset storage.
+            <b>{storage.data.healthy ? "Files are stored on local disk." : "Storage is unreachable."}</b> Connect Azure Blob Storage for faster uploads and reliable file storage.
           </span>
           <span className="inline-flex items-center gap-1 font-semibold">
             Configure <ArrowRight className="h-4 w-4" />
@@ -86,7 +87,7 @@ export default function Dashboard() {
             <StatCard label="Solutions" value={data.solutions} sub={`${data.published} published across ${data.projects} projects`} icon={Layers} accent="linear-gradient(135deg,#6366f1,#8b5cf6)" />
             <StatCard label="Users" value={data.users} sub={`${data.active_users} active · ${data.roles} audiences`} icon={Users} accent="linear-gradient(135deg,#0ea5e9,#2563eb)" />
             <StatCard label="Views (30 days)" value={data.views_30d} sub={`${data.tryouts_30d} live demo launches`} icon={Eye} accent="linear-gradient(135deg,#10b981,#0d9488)" />
-            <StatCard label="Assets stored" value={data.assets} sub={`${formatBytes(data.storage_bytes)} in Blob Storage`} icon={HardDrive} accent="linear-gradient(135deg,#f97316,#ef4444)" />
+            <StatCard label="Assets stored" value={data.assets} sub={data.storage_bytes ? `${formatBytes(data.storage_bytes)}${location}` : "No uploaded files"} icon={HardDrive} accent="linear-gradient(135deg,#f97316,#ef4444)" />
           </div>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_1fr]">

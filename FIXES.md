@@ -162,44 +162,54 @@ Small text needs a contrast ratio of at least **4.5:1**. For fixes 15–17, chec
 
 ## P3: Improvements
 
-- [ ] **23. Show the correct storage location on the dashboard** (*Confirmed*)
+- [x] **23. Show the correct storage location on the dashboard** (*Confirmed*)
   - Problem: it always says "in Blob Storage," even when files are stored locally.
   - Where: [Dashboard.tsx](frontend/src/pages/admin/Dashboard.tsx#L84)
   - Done when: the label matches the storage in use, both local and Azure.
-- [ ] **24. Help admins when the gallery is empty** (*Confirmed*)
+  - Fixed 2026-12-01: it says "on this server" or "in Azure Blob Storage". If the location can't be loaded, it shows only the size. The Azure label was checked with a simulated response.
+- [x] **24. Help admins when the gallery is empty** (*Confirmed*)
   - Problem: admins are told to wait for an administrator to give them access.
   - Where: [GalleryPage.tsx](frontend/src/pages/user/GalleryPage.tsx#L169)
   - Done when: admins see how to create or publish a solution, with a link. Other users still see the access message.
-- [ ] **25. Handle AI buttons when AI isn't set up** (*Confirmed*)
+  - Fixed 2026-12-01: admins see how to publish a solution, with a link to the solutions list.
+- [x] **25. Handle AI buttons when AI isn't set up** (*Confirmed*)
   - Problem: **Generate with AI** and **Improve with AI** still appear without a Mistral key.
   - Where: [DetailsTab.tsx](frontend/src/pages/admin/editor/DetailsTab.tsx#L183)
   - Done when: without a key, the buttons are hidden, or are disabled with a visible reason. They still work when a key is set.
-- [ ] **26. Help people who can't sign in** (*Confirmed*)
+  - Fixed 2026-12-01: without a key, both AI actions stay in the menu but can't be used, and the menu says why. The menu was also checked with AI turned on (simulated). Creating text with a real key wasn't tested.
+- [x] **26. Help people who can't sign in** (*Confirmed*)
   - Problem: the sign-in page doesn't say what to do if you forget your password.
   - Where: [LoginPage.tsx](frontend/src/pages/LoginPage.tsx#L133)
   - Done when: the page explains how to get a password reset.
-- [ ] **27. Add sorting to the solutions list** (*Code*)
+  - Fixed 2026-12-01: it tells people to ask their administrator for a password reset or a new account.
+- [x] **27. Add sorting to the solutions list** (*Code*)
   - Where: [SolutionsPage.tsx](frontend/src/pages/admin/SolutionsPage.tsx)
   - Done when: admins can sort by name and last updated, and sorting works with search and filters.
-- [ ] **28. Add bulk actions to the solutions list** (*Code*)
+  - Fixed 2026-12-01: admins can sort by name or last updated, in either order, with search and filters. Numbers sort naturally, so "Solution 2" comes before "Solution 10".
+- [x] **28. Add bulk actions to the solutions list** (*Code*)
   - Where: [SolutionsPage.tsx](frontend/src/pages/admin/SolutionsPage.tsx)
   - Done when: admins can select several solutions, publish or unpublish them together, and see any that failed.
-- [ ] **29. Let admins set access for several solutions at once** (*Code*)
+  - Fixed 2026-12-01: admins can select solutions, then publish or unpublish them. Anything that fails is named and stays selected to try again. This was checked with a real server error. Solutions hidden by a filter or search don't change.
+- [x] **29. Let admins set access for several solutions at once** (*Code*)
   - Problem: audience access can only be set one solution at a time.
   - Where: [AccessTab.tsx](frontend/src/pages/admin/editor/AccessTab.tsx), [solutions.py](backend/app/routers/solutions.py)
   - Done when: admins can give an audience access to several solutions at once. They see a summary before saving, and existing access for other audiences doesn't change.
-- [ ] **30. Simplify technical wording** (*Confirmed*)
+  - Fixed 2026-12-01: select solutions, then choose **Give access**. The summary uses the same server code that saves the access. Existing access never changes, even for the same audience, so hidden files stay hidden. If anything goes wrong, nothing is saved. It also warns when direct access could let someone see more than their role does. [Tests](backend/tests/test_audiences.py) cover these rules.
+- [x] **30. Simplify technical wording** (*Confirmed*)
   - Problem: the editor shows storage paths and wording such as `content/description.md`.
   - Where: [SolutionEditor.tsx](frontend/src/pages/admin/SolutionEditor.tsx), [DetailsTab.tsx](frontend/src/pages/admin/editor/DetailsTab.tsx), [AssetsTab.tsx](frontend/src/pages/admin/editor/AssetsTab.tsx)
   - Done when: the main screens use plain language, and any technical details people need are in a secondary place.
-- [ ] **31. Add a true customer view of the whole gallery** (*Design*)
+  - Fixed 2026-12-01: the editor and Projects page use plain language. The storage folder is now under **Storage details** on the Assets tab. Server errors without their own message now use plain wording too.
+- [x] **31. Add a true customer view of the whole gallery** (*Design*)
   - Problem: the existing preview uses an audience's real permissions, but only covers one solution at a time.
   - Where: [gallery.py](backend/app/routers/gallery.py), [services.py](backend/app/services.py#L201), [GalleryPage.tsx](frontend/src/pages/user/GalleryPage.tsx)
   - Done when: admins can view the gallery and its solutions as a role or user, with that audience's exact access, and can always see whose view it is. Only admins can use it, and tests cover the permissions.
-- [ ] **35. Keep the cursor in place when editing a gallery search** (*Confirmed*)
+  - Fixed 2026-12-01: admins choose a role or user under **View as** in the gallery. A bar stays on screen showing whose view it is, including after refreshing, following links or opening a new tab. Missing, inactive or invalid audiences show an error, never the admin's view. Share links leave the audience out, and these views don't count in the statistics. [Tests](backend/tests/test_audiences.py) compare these views with what each person really sees, and check that only admins can use them.
+- [x] **35. Keep the cursor in place when editing a gallery search** (*Confirmed*)
   - Problem: typing in the middle of the search text moves the cursor to the end. This also happened before fixes 1–4.
   - Where: [GalleryPage.tsx](frontend/src/pages/user/GalleryPage.tsx)
   - Done when: the cursor stays in place when editing the middle of the text. Search links, Back and Forward still show the right search.
+  - Fixed 2026-12-01: checked with real typing and deleting. Search links, Back and Forward still work.
 
 ---
 
@@ -210,10 +220,11 @@ These aren't UI issues, but they came up earlier.
   - Problem: the production check rejects keys starting with `change-me`, but accepts the public `replace-with-64-random-characters` value from `.env.example`.
   - Where: [main.py](backend/app/main.py#L26), [.env.example](.env.example#L5)
   - Done when: production won't start with the built-in key, the example key or an empty key. Tests cover all three, and a strong custom key still works.
-- [ ] **33. P3: Fix the backend command in the README** (*Confirmed*)
+- [x] **33. P3: Fix the backend command in the README** (*Confirmed*)
   - Problem: after packages are installed, `--reload` can restart the backend repeatedly because it also watches `.venv`.
   - Where: [README.md](README.md#L117)
   - Done when: the command includes `--reload-dir app`.
+  - Fixed 2026-12-01: the command now includes `--reload-dir app`.
 
 ---
 

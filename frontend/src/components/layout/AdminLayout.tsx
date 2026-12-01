@@ -48,7 +48,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <div className="m-3 rounded-2xl border border-line bg-surface-2 p-4">
         <div className="text-sm font-bold">Admin view</div>
-        <p className="mt-1 text-xs text-fg-muted">Shows every published solution. To check what an audience sees, use a solution's Preview tab.</p>
+        <p className="mt-1 text-xs text-fg-muted">Shows every published solution. To see what an audience sees, choose it under View as.</p>
         <Link
           to="/"
           onClick={onNavigate}

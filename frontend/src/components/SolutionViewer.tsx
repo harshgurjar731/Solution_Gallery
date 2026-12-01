@@ -12,8 +12,8 @@ type TrackAction = "try_out" | "asset_open" | "download";
 
 function SidebarSection({ title, icon: Icon, count, ref, children }: { title: string; icon: typeof Film; count: number; ref?: Ref<HTMLElement>; children: React.ReactNode }) {
   return (
-    // tabIndex lets the "Resources" shortcut move focus here; scroll-mt leaves room for the sticky header
-    <section ref={ref} tabIndex={-1} className="card scroll-mt-20 p-4" aria-label={title}>
+    // tabIndex lets the "Resources" shortcut move focus here; scroll-mt leaves room for the sticky header (see AppShell)
+    <section ref={ref} tabIndex={-1} className="card scroll-mt-[calc(var(--header-h,64px)+16px)] p-4" aria-label={title}>
       <h2 className="mb-3 flex items-center gap-2 px-1 text-[15px] font-bold">
         <Icon className="h-4 w-4 text-brand-500" />
         {title}
@@ -95,7 +95,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
 
   const share = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(`${window.location.origin}/solutions/${view.id}`);
       setCopied(true);
       toast.success("Link copied — recipients need access to view it");
       setTimeout(() => setCopied(false), 2000);
@@ -118,7 +118,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
       {/* ---------------- Main column ---------------- */}
       <div className="min-w-0 space-y-5">
-        <div ref={playerRef} className="overflow-hidden rounded-3xl border border-line bg-black shadow-lift">
+        <div ref={playerRef} className="scroll-mt-[calc(var(--header-h,64px)+16px)] overflow-hidden rounded-3xl border border-line bg-black shadow-lift">
           {current ? (
             <VideoPlayer asset={current} autoPlay={autoplay} />
           ) : view.cover_url ? (
@@ -192,7 +192,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
       </div>
 
       {/* ---------------- Sidebar ---------------- */}
-      <aside className="space-y-5 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-110px)] lg:self-start lg:overflow-y-auto lg:pb-2 lg:pr-1">
+      <aside className="space-y-5 lg:sticky lg:top-[calc(var(--header-h,64px)+24px)] lg:max-h-[calc(100vh-var(--header-h,64px)-46px)] lg:self-start lg:overflow-y-auto lg:pb-2 lg:pr-1">
         {upNext.length > 0 && (
           <SidebarSection title="More demo videos" icon={Film} count={upNext.length}>
             <div className="space-y-1">

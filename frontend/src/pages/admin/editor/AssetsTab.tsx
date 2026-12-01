@@ -189,6 +189,9 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
     staleTime: 60_000,
   });
 
+  const maxMb = storageInfo.data?.max_upload_mb;
+  const maxSize = maxMb && (maxMb >= 1024 ? `${(maxMb / 1024).toFixed(1).replace(/\.0$/, "")} GB` : `${maxMb} MB`);
+
   const runOne = useCallback(
     async (item: QueueItem) => {
       const ctrl = new AbortController();
@@ -313,15 +316,7 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
           </div>
           <h3 className="text-lg font-bold">Drop demo videos, decks and documents here</h3>
           <p className="mt-1 text-sm text-fg-muted">
-            MP4, WebM, PPTX, PDF, DOCX, images and more — uploaded <b>directly from your browser to {storageInfo.data?.backend === "local" ? "server storage" : "Azure Blob Storage"}</b> in
-            parallel chunks. Thumbnails are generated automatically.
-          </p>
-          <p className="mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 text-xs text-fg-subtle">
-            <code>
-              {storageInfo.data?.account_name ? `${storageInfo.data.account_name}/` : ""}
-              {storageInfo.data?.container ?? "solution-gallery"}/{solution.storage_prefix}/
-            </code>
-            {storageInfo.data && <span>· max {storageInfo.data.max_upload_mb >= 1024 ? `${(storageInfo.data.max_upload_mb / 1024).toFixed(1).replace(/\.0$/, "")} GB` : `${storageInfo.data.max_upload_mb} MB`} per file</span>}
+            Videos, decks, PDFs, documents, images and more{maxSize && `, up to ${maxSize} per file`}. Thumbnails are created automatically.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Button icon={<UploadCloud className="h-4 w-4" />} onClick={() => inputRef.current?.click()}>
@@ -456,13 +451,33 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
         )}
       </section>
 
+      <details className="card px-5 py-4 text-sm text-fg-muted">
+        <summary className="cursor-pointer font-semibold text-fg">Storage details</summary>
+        <dl className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
+          {storageInfo.data && (
+            <>
+              <dt>Stored in</dt>
+              <dd className="text-fg">{storageInfo.data.backend === "local" ? "This server" : "Azure Blob Storage"}</dd>
+            </>
+          )}
+          <dt>Folder</dt>
+          <dd className="break-all text-fg">
+            <code>
+              {storageInfo.data?.account_name ? `${storageInfo.data.account_name}/` : ""}
+              {storageInfo.data?.backend === "azure" ? `${storageInfo.data.container}/` : ""}
+              {solution.storage_prefix}/
+            </code>
+          </dd>
+        </dl>
+      </details>
+
       {linkOpen && <LinkModal solutionId={solution.id} onClose={() => setLinkOpen(false)} onDone={onChange} />}
       {editing && <EditAssetModal asset={editing} onClose={() => setEditing(null)} onDone={onChange} />}
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}
         title={`Delete "${deleting?.title}"?`}
-        message="The file is removed from Blob Storage and from every audience view."
+        message="It will be permanently deleted, and no audience will be able to see it."
         onConfirm={async () => {
           try {
             await api.del(`/api/admin/assets/${deleting!.id}`);

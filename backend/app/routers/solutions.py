@@ -7,6 +7,7 @@ import uuid
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import SessionLocal, get_db
@@ -17,6 +18,8 @@ from ..schemas import (
     AssetOrderIn,
     AssetOut,
     AssetUpdate,
+    BulkAccessIn,
+    BulkAccessOut,
     GrantOut,
     GrantsReplaceIn,
     SolutionAdminOut,
@@ -527,6 +530,60 @@ def replace_grants(sid: str, body: GrantsReplaceIn, db: Session = Depends(get_db
     db.commit()
     db.refresh(s)
     return [grant_out(g) for g in s.grants]
+
+
+@router.post("/solutions/access", response_model=BulkAccessOut)
+def add_access(body: BulkAccessIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """Gives one audience access to several solutions: either all of them, or (on any error) none.
+
+    It only ever adds access. Replacing an audience's existing access could reveal assets an admin has hidden from it.
+    """
+    if bool(body.user_id) == bool(body.role_id):
+        raise HTTPException(400, "Choose exactly one user or one role")
+    user = db.get(User, body.user_id) if body.user_id else None
+    if body.user_id and not user:
+        raise HTTPException(404, "User not found")
+    if body.role_id and not db.get(Role, body.role_id):
+        raise HTTPException(404, "Role not found")
+
+    ids = list(dict.fromkeys(body.solution_ids))
+    found = {s.id: s for s in db.execute(select(Solution).where(Solution.id.in_(ids))).scalars()}
+    if len(found) != len(ids):
+        raise HTTPException(404, "Some of these solutions no longer exist, so nothing was changed. Reload the page and try again.")
+
+    out = BulkAccessOut(added=[], unchanged=[], via_role=[])
+    for sid in ids:
+        solution = found[sid]
+        if any(g.user_id == body.user_id and g.role_id == body.role_id for g in solution.grants):
+            out.unchanged.append(sid)
+            continue
+        out.added.append(sid)
+        if user and effective_view(solution, user):
+            out.via_role.append(sid)
+
+    if body.dry_run or not out.added:
+        return out
+
+    for sid in out.added:
+        db.add(
+            SolutionGrant(
+                solution_id=sid,
+                user_id=body.user_id,
+                role_id=body.role_id,
+                show_description=body.show_description,
+                show_try_url=body.show_try_url,
+                allow_download=body.allow_download,
+                asset_mode="all",
+                asset_ids=[],
+            )
+        )
+        log_activity(db, admin, "access_updated", solution_id=sid, detail="1 audience added")
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Access changed while this was being saved, so nothing was changed. Please try again.")
+    return out
 
 
 @router.get("/solutions/{sid}/preview", response_model=SolutionView)

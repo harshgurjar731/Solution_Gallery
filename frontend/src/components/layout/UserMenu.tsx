@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { hasUnsavedChanges, setUnsavedChanges } from "@/lib/unsaved";
+import { useViewAs } from "@/lib/viewAs";
 import { Avatar } from "../ui/Misc";
 import { ConfirmDialog } from "../ui/Modal";
 
@@ -24,6 +25,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 
 export function UserMenu({ compact }: { compact?: boolean }) {
   const { user, logout } = useAuth();
+  const viewAs = useViewAs();
   const [open, setOpen] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ export function UserMenu({ compact }: { compact?: boolean }) {
             <div className="truncate text-xs text-fg-subtle">{user.email}</div>
           </div>
           <div className="my-1 h-px bg-line" />
-          <Link to="/" className={item} onClick={() => setOpen(false)} role="menuitem">
+          <Link to={viewAs.link("/")} className={item} onClick={() => setOpen(false)} role="menuitem">
             <LayoutGrid className="h-4 w-4" /> Solution gallery
           </Link>
           {user.is_admin && (
@@ -83,7 +85,7 @@ export function UserMenu({ compact }: { compact?: boolean }) {
               <ShieldCheck className="h-4 w-4" /> Admin console
             </Link>
           )}
-          <Link to="/account" className={item} onClick={() => setOpen(false)} role="menuitem">
+          <Link to={viewAs.link("/account")} className={item} onClick={() => setOpen(false)} role="menuitem">
             <KeyRound className="h-4 w-4" /> Account & password
           </Link>
           <div className="my-1 h-px bg-line" />

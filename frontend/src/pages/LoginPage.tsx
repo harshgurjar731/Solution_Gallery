@@ -131,7 +131,12 @@ export function LoginPage() {
               Sign in <ArrowRight className="h-4 w-4" />
             </Button>
           </form>
-          <p className="mt-8 text-center text-xs text-fg-muted">Accounts are provisioned by your administrator.</p>
+          <div className="mt-8 space-y-1 text-center text-sm text-fg-muted">
+            <p>
+              <b className="font-semibold text-fg">Forgot your password?</b> Ask your administrator to reset it. They'll give you a temporary one.
+            </p>
+            <p>Need an account? Ask your administrator to create one.</p>
+          </div>
         </div>
       </div>
     </div>

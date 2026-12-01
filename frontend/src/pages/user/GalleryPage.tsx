@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { Film, Layers, Paperclip, Rocket, Search, SearchX } from "lucide-react";
-import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Film, Layers, Paperclip, Rocket, Search, SearchX, UserX } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { LoadError, useRetry } from "@/components/LoadError";
+import { ButtonLink } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Badge, CoverPlaceholder, EmptyState, Skeleton } from "@/components/ui/Misc";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { cn, timeAgo } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/theme";
 import type { ProjectBrief, SolutionCard } from "@/lib/types";
+import { useViewAs } from "@/lib/viewAs";
 
 export function SolutionTile({ s, to }: { s: SolutionCard; to: string }) {
   return (
@@ -57,12 +60,32 @@ export function SolutionTile({ s, to }: { s: SolutionCard; to: string }) {
 
 export default function GalleryPage() {
   useDocumentTitle("Gallery");
+  const { user } = useAuth();
+  const viewAs = useViewAs();
   const [params, setParams] = useSearchParams();
-  const q = params.get("q") ?? "";
   const project = params.get("project") ?? "";
 
-  const solutions = useQuery({ queryKey: ["gallery"], queryFn: () => api.get<SolutionCard[]>("/api/gallery/solutions") });
-  const projects = useQuery({ queryKey: ["gallery-projects"], queryFn: () => api.get<ProjectBrief[]>("/api/gallery/projects") });
+  // The address also has the search, but it updates too late to be the input's value: the cursor would jump to the
+  // end. Typing replaces the address, so any other change (a link, Back or Forward) is a different search to show.
+  const location = useLocation();
+  const navigation = useNavigationType();
+  const [q, setQ] = useState(params.get("q") ?? "");
+  const [seen, setSeen] = useState(location.key);
+  if (location.key !== seen) {
+    setSeen(location.key);
+    if (navigation !== "REPLACE") setQ(params.get("q") ?? "");
+  }
+
+  const solutions = useQuery({
+    queryKey: ["gallery", viewAs.value],
+    queryFn: () => api.get<SolutionCard[]>(`/api/gallery/solutions${viewAs.query}`),
+    ...viewAs.queryOptions,
+  });
+  const projects = useQuery({
+    queryKey: ["gallery-projects", viewAs.value],
+    queryFn: () => api.get<ProjectBrief[]>(`/api/gallery/projects${viewAs.query}`),
+    ...viewAs.queryOptions,
+  });
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -83,6 +106,7 @@ export default function GalleryPage() {
   const total = solutions.data?.length ?? 0;
   const { retrying, retry } = useRetry(solutions, projects);
   const failed = total === 0 && (solutions.isError || retrying);
+  const rejected = viewAs.value !== null && solutions.error instanceof ApiError && [400, 404].includes(solutions.error.status);
 
   return (
     <div className="animate-fade-in">
@@ -98,7 +122,10 @@ export default function GalleryPage() {
           <Input
             type="search"
             value={q}
-            onChange={(e) => set("q", e.target.value)}
+            onChange={(e) => {
+              setQ(e.target.value);
+              set("q", e.target.value);
+            }}
             placeholder="Search solutions, industries, tags…"
             leading={<Search className="h-4 w-4" />}
             className="h-11"
@@ -130,7 +157,9 @@ export default function GalleryPage() {
         </div>
       )}
 
-      {failed ? (
+      {rejected ? (
+        <EmptyState icon={UserX} title="We can't show this view" description={solutions.error?.message} action={<ButtonLink to="/">Exit to admin view</ButtonLink>} />
+      ) : failed ? (
         <LoadError title="We couldn't load your solutions" retrying={retrying} onRetry={retry} />
       ) : solutions.isLoading ? (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
@@ -145,6 +174,20 @@ export default function GalleryPage() {
             </div>
           ))}
         </div>
+      ) : total === 0 && viewAs.value !== null ? (
+        <EmptyState
+          icon={Layers}
+          title="This audience can't see any solutions"
+          description="In the admin console, select solutions and choose Give access. Solutions also need to be published."
+          action={<ButtonLink to="/admin/solutions">Go to solutions</ButtonLink>}
+        />
+      ) : total === 0 && user?.is_admin ? (
+        <EmptyState
+          icon={Layers}
+          title="No published solutions yet"
+          description="Create a solution or open a draft, then choose Publish. It will appear here."
+          action={<ButtonLink to="/admin/solutions">Go to solutions</ButtonLink>}
+        />
       ) : total === 0 ? (
         <EmptyState
           icon={Layers}
@@ -156,7 +199,7 @@ export default function GalleryPage() {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((s) => (
-            <SolutionTile key={s.id} s={s} to={`/solutions/${s.id}`} />
+            <SolutionTile key={s.id} s={s} to={viewAs.link(`/solutions/${s.id}`)} />
           ))}
         </div>
       )}

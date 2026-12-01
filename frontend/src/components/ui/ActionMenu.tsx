@@ -3,7 +3,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/format";
 import { buttonClasses } from "./Button";
 
-type Action = { label: string; icon: LucideIcon; danger?: boolean } & ({ onSelect: () => void; href?: undefined } | { href: string; onSelect?: undefined });
+/** An action with a `disabledReason` can't be used, but stays in the menu so people can find it and see why. */
+type Action = { label: string; icon: LucideIcon; danger?: boolean; disabledReason?: string } & ({ onSelect: () => void; href?: undefined } | { href: string; onSelect?: undefined });
 
 /** Must match the menu's w-60 class: the menu is placed before it's shown, when it can't be measured. */
 const WIDTH = 240;
@@ -86,8 +87,17 @@ export function ActionMenu({ label, actions, size = "md" }: { label: string; act
         }}
         className="fixed inset-auto m-0 w-60 rounded-2xl border border-line bg-surface p-1.5 text-fg shadow-lift"
       >
-        {actions.map(({ label: text, icon: Icon, danger, href, onSelect }) =>
-          href ? (
+        {actions.map(({ label: text, icon: Icon, danger, disabledReason, href, onSelect }) =>
+          disabledReason ? (
+            // aria-disabled, not disabled, so the keyboard can still reach it and its reason
+            <div key={text} role="menuitem" aria-disabled="true" tabIndex={-1} className="flex cursor-default items-start gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-fg-muted">
+              <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <span>
+                {text}
+                <span className="block text-xs font-normal">{disabledReason}</span>
+              </span>
+            </div>
+          ) : href ? (
             <a key={text} role="menuitem" tabIndex={-1} href={href} target="_blank" rel="noopener noreferrer" onClick={close} className={itemClass(danger)}>
               <Icon className="h-4 w-4" aria-hidden /> {text}
             </a>

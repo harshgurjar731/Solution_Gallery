@@ -7,7 +7,7 @@ export class ApiError extends Error {
 }
 
 async function parseError(res: Response): Promise<ApiError> {
-  let message = `Request failed (${res.status})`;
+  let message = res.status >= 500 ? "Something went wrong on the server" : `Request failed (${res.status})`;
   try {
     const data = await res.json();
     if (typeof data?.detail === "string") message = data.detail;

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, Eye, FileText, FolderTree, Paperclip, ShieldCheck, Trash2, UploadCloud } from "lucide-react";
+import { ChevronLeft, Eye, FileText, Paperclip, ShieldCheck, Trash2, UploadCloud } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -110,12 +110,6 @@ export default function SolutionEditor() {
             )}
           </div>
           <h1 className="truncate text-2xl font-extrabold sm:text-[28px]">{s?.name ?? "Create a solution"}</h1>
-          {s && (
-            <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-fg-subtle">
-              <FolderTree className="h-3.5 w-3.5" />
-              <code>{s.storage_prefix}/</code>
-            </div>
-          )}
         </div>
         {s && (
           <div className="flex flex-wrap gap-2">

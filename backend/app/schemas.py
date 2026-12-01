@@ -208,6 +208,24 @@ class GrantsReplaceIn(BaseModel):
     grants: list[GrantIn]
 
 
+class BulkAccessIn(BaseModel):
+    """Gives one user or role access to several solutions, with all of each solution's assets."""
+
+    solution_ids: list[str] = Field(min_length=1, max_length=500)
+    user_id: str | None = None
+    role_id: str | None = None
+    show_description: bool = True
+    show_try_url: bool = True
+    allow_download: bool = True
+    dry_run: bool = False  # report what would change, without saving it
+
+
+class BulkAccessOut(BaseModel):
+    added: list[str]  # solution ids
+    unchanged: list[str]  # the audience already had its own access, which is never changed
+    via_role: list[str]  # part of `added`: the user could already see these through a role, and may now see more
+
+
 class SolutionCard(BaseModel):
     id: str
     name: str

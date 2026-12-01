@@ -32,7 +32,7 @@ function ProjectForm({ project, onClose }: { project: Project | null; onClose: (
       open
       onClose={onClose}
       title={project ? "Edit project" : "New project"}
-      description="Projects group related solutions and get their own folder in Blob Storage."
+      description="Projects group related solutions."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -79,7 +79,7 @@ export default function ProjectsPage() {
       <PageHeader
         eyebrow="Portfolio"
         title="Projects"
-        description="Organise your solutions into projects. Each project maps to its own directory in Azure Blob Storage."
+        description="Organise your solutions into projects."
         actions={
           <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>
             New project
@@ -117,7 +117,6 @@ export default function ProjectsPage() {
                     <Link to={`/admin/solutions?project=${p.id}`} className="line-clamp-1 text-[17px] font-bold hover:text-brand-600 after:absolute after:inset-0">
                       {p.name}
                     </Link>
-                    <code className="mt-0.5 block truncate text-[11px] text-fg-subtle">projects/{p.slug}/</code>
                   </div>
                   <div className="relative z-10">
                     <Button

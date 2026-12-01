@@ -210,8 +210,13 @@ def effective_view(solution: Solution, user: User | None = None, *, role_id: str
     return view
 
 
-def accessible_solutions_query(user: User):
+def accessible_solutions_query(user: User | None = None, *, role_id: str | None = None):
+    """The published solutions a user can see or, with `role_id`, what someone with only that role can see."""
     q = select(Solution).where(Solution.status == "published")
+    if role_id is not None:
+        return q.where(Solution.id.in_(select(SolutionGrant.solution_id).where(SolutionGrant.role_id == role_id)))
+    if user is None:
+        raise ValueError("Pass a user or a role_id")
     if user.is_admin:
         return q
     role_ids = [r.id for r in user.roles]

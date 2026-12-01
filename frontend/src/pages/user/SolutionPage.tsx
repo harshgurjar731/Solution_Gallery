@@ -7,10 +7,17 @@ import { EmptyState, Skeleton } from "@/components/ui/Misc";
 import { api } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/theme";
 import type { SolutionView } from "@/lib/types";
+import { useViewAs } from "@/lib/viewAs";
 
 export default function SolutionPage() {
   const { id } = useParams<{ id: string }>();
-  const q = useQuery({ queryKey: ["gallery-solution", id], queryFn: () => api.get<SolutionView>(`/api/gallery/solutions/${id}`), enabled: !!id });
+  const viewAs = useViewAs();
+  const q = useQuery({
+    queryKey: ["gallery-solution", id, viewAs.value],
+    queryFn: () => api.get<SolutionView>(`/api/gallery/solutions/${id}${viewAs.query}`),
+    enabled: !!id,
+    ...viewAs.queryOptions,
+  });
   useDocumentTitle(q.data?.name);
 
   const track = (action: string, assetId?: string) => {
@@ -19,7 +26,7 @@ export default function SolutionPage() {
 
   return (
     <div className="animate-fade-in">
-      <Link to="/" className="mb-4 inline-flex items-center gap-1 rounded-lg py-1 pr-2 text-sm font-semibold text-fg-muted transition hover:text-fg">
+      <Link to={viewAs.link("/")} className="mb-4 inline-flex items-center gap-1 rounded-lg py-1 pr-2 text-sm font-semibold text-fg-muted transition hover:text-fg">
         <ChevronLeft className="h-4 w-4" /> All solutions
       </Link>
       {q.isLoading ? (
@@ -39,11 +46,15 @@ export default function SolutionPage() {
         <EmptyState
           icon={Lock}
           title="Solution unavailable"
-          description="It may have been removed, or you don't have access. Contact your administrator if you think this is a mistake."
-          action={<ButtonLink to="/">Back to gallery</ButtonLink>}
+          description={
+            viewAs.value === null
+              ? "It may have been removed, or you don't have access. Contact your administrator if you think this is a mistake."
+              : "The audience you're viewing as can't see this solution."
+          }
+          action={<ButtonLink to={viewAs.link("/")}>Back to gallery</ButtonLink>}
         />
       ) : (
-        <SolutionViewer view={q.data} onTrack={track} />
+        <SolutionViewer view={q.data} onTrack={track} preview={viewAs.value !== null} />
       )}
     </div>
   );
