@@ -49,7 +49,7 @@ export default function Dashboard() {
             <ButtonLink to="/admin/users" variant="outline" icon={<UserPlus className="h-4 w-4" />}>
               Onboard user
             </ButtonLink>
-            <ButtonLink to="/admin/solutions/new" variant="gradient" icon={<Plus className="h-4 w-4" />}>
+            <ButtonLink to="/admin/solutions/new" icon={<Plus className="h-4 w-4" />}>
               New solution
             </ButtonLink>
           </>
@@ -112,7 +112,7 @@ export default function Dashboard() {
                           <span className="tabular-nums text-fg-muted">{t.views} views</span>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                          <div className="h-full rounded-full bg-brand-gradient transition-all" style={{ width: `${(t.views / maxViews) * 100}%` }} />
+                          <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${(t.views / maxViews) * 100}%` }} />
                         </div>
                       </Link>
                     </li>

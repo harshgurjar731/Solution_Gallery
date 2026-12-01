@@ -308,7 +308,7 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
         )}
       >
         <div className="mx-auto flex max-w-lg flex-col items-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-glow">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
             <UploadCloud className="h-6 w-6" />
           </div>
           <h3 className="text-lg font-bold">Drop demo videos, decks and documents here</h3>
@@ -366,7 +366,7 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
                   <div className={cn("text-xs", i.status === "error" ? "text-rose-600" : "text-fg-subtle")}>{i.error}</div>
                 ) : (
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                    <div className="h-full rounded-full bg-brand-gradient transition-all" style={{ width: `${i.progress}%` }} />
+                    <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${i.progress}%` }} />
                   </div>
                 )}
               </div>

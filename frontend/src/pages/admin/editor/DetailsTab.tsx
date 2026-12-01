@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Markdown } from "@/components/Markdown";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { ConfirmDialog } from "@/components/ui/Modal";
@@ -214,17 +215,15 @@ export function DetailsTab({
               e.target.value = "";
             }}
           />
-          <Button size="sm" variant="outline" icon={<FileUp className="h-4 w-4" />} onClick={() => fileRef.current?.click()}>
-            Upload .md
-          </Button>
-          {form.description_md.trim() && (
-            <Button size="sm" variant="outline" icon={<Wand2 className="h-4 w-4" />} onClick={() => setAiOpen("improve")}>
-              Improve with AI
-            </Button>
-          )}
-          <Button size="sm" variant="gradient" icon={<Sparkles className="h-4 w-4" />} onClick={() => setAiOpen("generate")}>
-            Generate with AI
-          </Button>
+          <ActionMenu
+            size="sm"
+            label="Add or improve"
+            actions={[
+              { label: "Upload .md", icon: FileUp, onSelect: () => fileRef.current?.click() },
+              { label: "Generate with AI", icon: Sparkles, onSelect: () => setAiOpen("generate") },
+              ...(form.description_md.trim() ? [{ label: "Improve with AI", icon: Wand2, onSelect: () => setAiOpen("improve") }] : []),
+            ]}
+          />
           <div className="ml-1 hidden rounded-lg border border-line bg-surface-2 p-0.5 sm:flex" role="group" aria-label="Editor layout">
             {[
               { v: "write" as const, icon: Pencil, label: "Write" },

@@ -26,12 +26,12 @@ Source: the UI review on 2026-12-01 (score **21/40**), plus two setup issues fou
   - Where: [SolutionEditor.tsx](frontend/src/pages/admin/SolutionEditor.tsx#L132), [AccessTab.tsx](frontend/src/pages/admin/editor/AccessTab.tsx#L117)
   - Done when: unsaved access changes are still there after visiting each of the other tabs.
   - Fixed 2026-12-01: changes stay after visiting Details, Assets and Preview. Deleted assets are removed from unsaved selections.
-- [ ] **3. Warn before leaving the editor with unsaved changes** (*Code*)
+- [x] **3. Warn before leaving the editor with unsaved changes** (*Code*)
   - Problem: there's no warning when you follow a link, refresh or close the browser tab.
   - Where: [SolutionEditor.tsx](frontend/src/pages/admin/SolutionEditor.tsx), [main.tsx](frontend/src/main.tsx)
-  - Note: React Router's `useBlocker` doesn't work with the app's current `BrowserRouter`, so in-app links need a router change or another approach.
+  - Note: React Router's `useBlocker` doesn't work with `BrowserRouter`, so the app now uses `createBrowserRouter`.
   - Done when: all three actions show a warning if there are unsaved Details or Access changes, and none do after saving.
-  - Status 2026-12-01: **the code is done, but one check is left.** Warnings work for links, the Back button and signing out. The app also asks the browser to warn before a refresh, but the test browser hides that warning. **In Chrome or Edge, edit a solution without saving, then try refreshing and closing the tab. Do this once with a Details edit and once with an Access change, then save and check that neither action warns you. If all of that works, tick this fix.**
+  - Fixed 2026-12-01: warnings work for links, the Back button and signing out. The test browser hides refresh and close warnings, so the project owner checked in their own browser and confirmed that the warning appears. Automated browser checks showed that the app asks for this warning for unsaved Details and Access changes, but not once there are no unsaved changes.
 - [x] **4. Stop Discard from bringing back old text after saving** (*Confirmed*)
   - Problem: **Save changes** and **Discard** stay available after a save. Discard puts the old text back in the form, so saving again would overwrite the new version.
   - Where: [DetailsTab.tsx](frontend/src/pages/admin/editor/DetailsTab.tsx#L58)
@@ -87,64 +87,76 @@ For fixes 5–7, also check that an empty result still shows the normal empty pa
 ## P2: Fix next
 
 ### Phones
-- [ ] **11. Keep the account menu on screen for admins** (*Confirmed*)
+- [x] **11. Keep the account menu on screen for admins** (*Confirmed*)
   - Problem: at 390px wide, **Admin console** still appears and pushes the account menu off screen (409–453px). The button's `inline-flex` style overrides `hidden`.
   - Where: [AppShell.tsx](frontend/src/components/layout/AppShell.tsx#L22), [Button.tsx](frontend/src/components/ui/Button.tsx#L10)
   - Done when: at 390px, the theme and account buttons are fully visible, and gallery pages don't scroll sideways. Admins can still reach the admin console from the account menu.
-- [ ] **12. Make resources easier to reach on phones** (*Confirmed*)
+  - Fixed 2026-12-01: checked at 390px and 320px. On phones, **Admin console** is in the account menu.
+- [x] **12. Make resources easier to reach on phones** (*Confirmed*)
   - Problem: with the sample description, they start about 3,150px down, almost four phone screens.
   - Where: [SolutionViewer.tsx](frontend/src/components/SolutionViewer.tsx#L185)
   - Done when: on a phone, resources appear before the description, or a link above the description goes straight to them.
-- [ ] **13. Show download buttons on touchscreens** (*Confirmed*)
+  - Fixed 2026-12-01: below 1024px wide, a **Resources** button above the description goes straight to the resources and moves keyboard focus there.
+- [x] **13. Show download buttons on touchscreens** (*Confirmed*)
   - Problem: the 32px buttons are invisible but still clickable, so people could miss them or tap them by accident.
   - Where: [SolutionViewer.tsx](frontend/src/components/SolutionViewer.tsx#L63)
   - Done when: on touchscreens, allowed downloads have a visible button of at least 44×44px. The button doesn't appear when downloads aren't allowed.
+  - Fixed 2026-12-01: the buttons are always visible and 44×44px on any device with a touchscreen, including touchscreen laptops. A customer without download access sees the resources but no download buttons.
 
 ### Wrong times
 - [ ] **14. Include the time zone in API dates** (*Confirmed with SQLite*)
   - Problem: new activity shows as "6 hours ago." The API leaves out the time zone, so times are 5½ hours off in India.
   - Where: [schemas.py](backend/app/schemas.py), [stats.py](backend/app/routers/stats.py), [models.py](backend/app/models.py#L26)
   - Done when: every API date includes UTC (`Z` or `+00:00`), new activity shows the right time, and a test covers it. Check PostgreSQL too (see C6).
+  - Status 2026-12-01: **the code is done, but one check is left.** One database date type ([models.py](backend/app/models.py)) now makes every date UTC, and [tests](backend/tests/test_utc_dates.py) cover the API dates. The main test failed before the fix. New items show "just now" with SQLite. A test simulates the times PostgreSQL returns, but there was no PostgreSQL to test with. **Once C6 is done, tick this fix.**
 
 ### Color contrast
 Small text needs a contrast ratio of at least **4.5:1**. For fixes 15–17, check light and dark mode. The current numbers are for light mode only.
 
-- [ ] **15. Make project labels easier to read** (*Confirmed*)
+- [x] **15. Make project labels easier to read** (*Confirmed*)
   - Problem: the five label colors checked have a contrast of only 2.0–4.0:1.
   - Where: [Misc.tsx](frontend/src/components/ui/Misc.tsx#L57)
   - Done when: label text reaches 4.5:1 for every color admins can choose.
-- [ ] **16. Make the Admin view card text easier to read (previously the Customer view card)** (*Confirmed*)
+  - Fixed 2026-12-01: labels use normal text with a colored dot. They were checked in all 12 colors, plus yellow, white and black, in light and dark mode.
+- [x] **16. Make the Admin view card text easier to read (previously the Customer view card)** (*Confirmed*)
   - Problem: the small text has a contrast of about 2.7–3.5:1.
   - Where: [AdminLayout.tsx](frontend/src/components/layout/AdminLayout.tsx#L51)
   - Done when: all text on the card, including its button, reaches 4.5:1.
-- [ ] **17. Make gradient button text easier to read** (*Confirmed*)
+  - Fixed 2026-12-01: the card has a plain background, and all its text passes in light and dark mode.
+- [x] **17. Make gradient button text easier to read** (*Confirmed*)
   - Problem: white text on the gradient has a contrast of 3.5–4.5:1, just below the minimum even at its best.
   - Where: [Button.tsx](frontend/src/components/ui/Button.tsx#L14), [index.css](frontend/src/index.css#L125)
   - Done when: the text reaches 4.5:1 across the whole button, including on hover. Also check other small text on this gradient.
+  - Fixed 2026-12-01: main buttons are now solid indigo. Their text contrast is 6.3:1, or 7.9:1 on hover. Pale gray text, required-field stars, amber labels and file-type labels are also easier to read. All the text measured on sign-in, the gallery, a solution, the dashboard, the solutions list and the four editor tabs passes in both modes. Disabled controls weren't measured.
 
 ### Keyboard and screen readers
-- [ ] **18. Make tabs work properly with keyboards and screen readers** (*Confirmed: no linked panels; Code: no arrow-key support*)
+- [x] **18. Make tabs work properly with keyboards and screen readers** (*Confirmed: no linked panels; Code: no arrow-key support*)
   - Problem: the editor tabs have no linked panels or arrow-key support. The solutions list uses the same tabs as filters.
   - Where: [Misc.tsx](frontend/src/components/ui/Misc.tsx#L144), [SolutionEditor.tsx](frontend/src/pages/admin/SolutionEditor.tsx#L118), [SolutionsPage.tsx](frontend/src/pages/admin/SolutionsPage.tsx#L50)
   - Done when: editor tabs are linked to their panels and support the arrow, Home and End keys. The solutions list filters are either proper tabs or labeled as filter buttons.
+  - Fixed 2026-12-01: checked with real key presses. Every editor tab is linked to its panel. The solutions list now uses labeled filter buttons. This hasn't been checked with a screen reader (see C7).
 
 ### Focus and visual design
-- [ ] **19. Make Save changes the main action** (*Confirmed*)
+- [x] **19. Make Save changes the main action** (*Confirmed*)
   - Problem: **Generate with AI** stands out more than **Save changes**.
   - Where: [DetailsTab.tsx](frontend/src/pages/admin/editor/DetailsTab.tsx#L187)
   - Done when: **Save changes** (or **Create solution**) is the most prominent action in the Details form.
-- [ ] **20. Reduce the number of actions shown on the Details tab** (*Confirmed*)
+  - Fixed 2026-12-01: it's the only solid-color button on the Details tab. **Publish** is now an outline button.
+- [x] **20. Reduce the number of actions shown on the Details tab** (*Confirmed*)
   - Problem: page, AI, layout and save actions all compete for attention.
   - Where: [SolutionEditor.tsx](frontend/src/pages/admin/SolutionEditor.tsx), [DetailsTab.tsx](frontend/src/pages/admin/editor/DetailsTab.tsx)
   - Done when: related or less-used actions are grouped, no group shows more than four choices at once, and every action is still available.
-- [ ] **21. Show solutions sooner in the gallery** (*Confirmed*)
+  - Fixed 2026-12-01: **More** contains Open in gallery and Delete. **Add or improve** contains Upload .md and the AI actions. Both menus work with a keyboard and stay on screen on phones.
+- [x] **21. Show solutions sooner in the gallery** (*Confirmed*)
   - Problem: at 1440×900, the banner is 347px tall, and the first solution starts 533px down the page.
   - Where: [GalleryPage.tsx](frontend/src/pages/user/GalleryPage.tsx#L105)
   - Done when: the banner is shorter, search is still easy to find, and the first solution starts within 350px of the top at 1440×900.
-- [ ] **22. Give the gallery and sign-in pages a more distinctive look** (*Design*)
+  - Fixed 2026-12-01: a compact header replaces the banner. At 1440×900, the first solution starts 249px down the page (it was 533px).
+- [x] **22. Give the gallery and sign-in pages a more distinctive look** (*Design*)
   - Problem: the purple-pink gradients, gradient headlines, glows and glass effects could belong to almost any product.
   - Where: [GalleryPage.tsx](frontend/src/pages/user/GalleryPage.tsx#L113), [LoginPage.tsx](frontend/src/pages/LoginPage.tsx#L55), [index.css](frontend/src/index.css#L125)
   - Done when: you approve the new look, and both pages use it consistently in light and dark mode. Decide D1 and D3 first.
+  - Fixed 2026-12-01: the project owner approved the new look from screenshots. The **quiet showroom** look uses plain backgrounds and one solid indigo color, so the solution covers stand out. The gradients, glows and glass effects that were shared styles are gone from the whole app. Sign-in and the gallery were checked in light and dark mode.
 
 ---
 
@@ -208,9 +220,9 @@ These aren't UI issues, but they came up earlier.
 ## Decisions for you
 Tick these when you've decided. If the answer is yes, add a numbered fix.
 
-- [ ] **D1.** Should the gallery open with a featured solution instead of a greeting? Decide this before fixes 21 and 22.
+- [x] **D1.** Should the gallery open with a featured solution instead of a greeting? Decide this before fixes 21 and 22. **Decided 2026-12-01: no, use a compact header.**
 - [ ] **D2.** Should **Present** cover the whole pitch, including decks? It currently makes only the video player full screen ([SolutionViewer.tsx](frontend/src/components/SolutionViewer.tsx#L105)).
-- [ ] **D3.** Should each customer's branding stand out more than the app's purple? Decide this before fix 22.
+- [x] **D3.** Should each customer's branding stand out more than the app's purple? Decide this before fix 22. **Decided 2026-12-01: no, use one look for the whole app.**
 - [ ] **D4.** Should admins have to type a solution's name before deleting it? This would be in addition to fix 9.
 
 ---

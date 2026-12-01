@@ -70,7 +70,7 @@ export default function RolesPage() {
         title="Roles & audiences"
         description="Group users into audiences — Sales, Partners, a specific customer — and tailor what each one sees."
         actions={
-          <Button variant="gradient" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>
+          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>
             New role
           </Button>
         }

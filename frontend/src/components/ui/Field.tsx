@@ -71,7 +71,7 @@ export function Field({
           {label && (
             <label htmlFor={htmlFor} className="text-[13px] font-semibold text-fg">
               {label}
-              {required && <span className="ml-0.5 text-rose-500">*</span>}
+              {required && <span className="ml-0.5 text-rose-700 dark:text-rose-400">*</span>}
             </label>
           )}
           {action}

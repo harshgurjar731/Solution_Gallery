@@ -3,7 +3,7 @@ import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type 
 import { Link, type LinkProps } from "react-router-dom";
 import { cn } from "@/lib/format";
 
-type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger" | "gradient";
+type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger";
 type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 const base =
@@ -11,7 +11,6 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 shadow-brand-600/20",
-  gradient: "bg-brand-gradient text-white shadow-glow hover:brightness-110 hover:shadow-lg",
   secondary: "bg-surface-2 text-fg hover:bg-surface-3 border border-line",
   outline: "border border-line-strong bg-surface text-fg hover:bg-surface-2 hover:border-brand-400",
   ghost: "text-fg-muted hover:text-fg hover:bg-surface-2",

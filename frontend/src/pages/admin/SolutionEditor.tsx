@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { UnsavedChangesGuard } from "@/components/UnsavedChangesGuard";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Badge, EmptyState, PageLoader, Tabs } from "@/components/ui/Misc";
+import { Badge, EmptyState, PageLoader, TabPanel, Tabs } from "@/components/ui/Misc";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { api, errorMessage } from "@/lib/api";
 import { useDocumentTitle } from "@/lib/theme";
@@ -74,6 +75,22 @@ export default function SolutionEditor() {
   if (!isNew && !s)
     return <EmptyState icon={FileText} title="Solution not found" action={<ButtonLink to="/admin/solutions">Back to solutions</ButtonLink>} />;
 
+  const details = (
+    <DetailsTab
+      key={s?.id ?? "new"}
+      solution={s ?? null}
+      onDirtyChange={setDetailsDirty}
+      onSaved={(d, created) => {
+        setData(d);
+        if (created) {
+          setUnsavedChanges(false);
+          navigate(`/admin/solutions/${d.id}`, { replace: true });
+          setTab("assets");
+        }
+      }}
+    />
+  );
+
   return (
     <div className="animate-fade-in">
       <Link to="/admin/solutions" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-fg-muted hover:text-fg">
@@ -102,18 +119,19 @@ export default function SolutionEditor() {
         </div>
         {s && (
           <div className="flex flex-wrap gap-2">
-            <Button variant="ghost" icon={<Trash2 className="h-4 w-4" />} className="hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setConfirmDelete(true)}>
-              Delete
-            </Button>
-            <ButtonLink to={`/solutions/${s.id}`} target="_blank" variant="outline" icon={<Eye className="h-4 w-4" />}>
-              Open in gallery
-            </ButtonLink>
+            <ActionMenu
+              label="More"
+              actions={[
+                { label: "Open in gallery", icon: Eye, href: `/solutions/${s.id}` },
+                { label: "Delete solution", icon: Trash2, danger: true, onSelect: () => setConfirmDelete(true) },
+              ]}
+            />
             {s.status === "published" ? (
               <Button variant="outline" loading={publish.isPending} onClick={() => publish.mutate("draft")}>
                 Unpublish
               </Button>
             ) : (
-              <Button variant="gradient" loading={publish.isPending} icon={<UploadCloud className="h-4 w-4" />} onClick={() => publish.mutate("published")}>
+              <Button variant="outline" loading={publish.isPending} icon={<UploadCloud className="h-4 w-4" />} onClick={() => publish.mutate("published")}>
                 Publish
               </Button>
             )}
@@ -124,6 +142,8 @@ export default function SolutionEditor() {
       {s && (
         <div className="mb-6 overflow-x-auto">
           <Tabs
+            id="solution"
+            label="Solution sections"
             value={tab}
             onChange={setTab}
             tabs={[
@@ -136,29 +156,24 @@ export default function SolutionEditor() {
         </div>
       )}
 
-      {/* Details, and Access while it has unsaved changes, are only hidden on other tabs so edits aren't lost */}
-      <div hidden={!isNew && tab !== "details"}>
-        <DetailsTab
-          key={s?.id ?? "new"}
-          solution={s ?? null}
-          onDirtyChange={setDetailsDirty}
-          onSaved={(d, created) => {
-            setData(d);
-            if (created) {
-              setUnsavedChanges(false);
-              navigate(`/admin/solutions/${d.id}`, { replace: true });
-              setTab("assets");
-            }
-          }}
-        />
-      </div>
-      {s && tab === "assets" && <AssetsTab solution={s} onChange={refresh} />}
-      {s && (tab === "access" || accessDirty) && (
-        <div hidden={tab !== "access"}>
-          <AccessTab key={s.id} solution={s} onSaved={setGrants} onDirtyChange={setAccessDirty} />
-        </div>
+      {isNew && details}
+      {s && (
+        <>
+          {/* Details, and Access while it has unsaved changes, are only hidden on other tabs so edits aren't lost */}
+          <TabPanel id="solution" value="details" active={tab === "details"}>
+            {details}
+          </TabPanel>
+          <TabPanel id="solution" value="assets" active={tab === "assets"}>
+            {tab === "assets" && <AssetsTab solution={s} onChange={refresh} />}
+          </TabPanel>
+          <TabPanel id="solution" value="access" active={tab === "access"}>
+            {(tab === "access" || accessDirty) && <AccessTab key={s.id} solution={s} onSaved={setGrants} onDirtyChange={setAccessDirty} />}
+          </TabPanel>
+          <TabPanel id="solution" value="preview" active={tab === "preview"}>
+            {tab === "preview" && <PreviewTab solution={s} />}
+          </TabPanel>
+        </>
       )}
-      {s && tab === "preview" && <PreviewTab solution={s} />}
 
       <UnsavedChangesGuard dirty={detailsDirty || accessDirty} />
       <ConfirmDialog

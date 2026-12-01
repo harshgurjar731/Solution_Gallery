@@ -242,7 +242,7 @@ export function AccessTab({
       )}
 
       <div className="sticky bottom-4 z-10 flex justify-end">
-        <div className={cn("glass flex items-center gap-3 rounded-2xl border border-line p-2 pl-4 shadow-lift transition", !dirty && "opacity-0 pointer-events-none translate-y-2")}>
+        <div className={cn("flex items-center gap-3 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-lift transition", !dirty && "opacity-0 pointer-events-none translate-y-2")}>
           <span className="text-sm font-medium text-fg-muted">Unsaved access changes</span>
           <Button variant="ghost" onClick={() => setGrants(solution.grants.map((g) => ({ ...g })))}>
             Reset

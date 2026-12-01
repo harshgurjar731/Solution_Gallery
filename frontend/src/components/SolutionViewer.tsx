@@ -1,18 +1,19 @@
 import { Check, Clock, Download, Expand, Eye, Film, Link2, Paperclip, PlayCircle, Rocket, Share2, Tag } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { toast } from "sonner";
-import { cn, formatBytes, formatDuration, gradientFor, timeAgo } from "@/lib/format";
+import { formatBytes, formatDuration, timeAgo } from "@/lib/format";
 import type { Asset, SolutionView } from "@/lib/types";
 import { AssetViewer, VideoPlayer } from "./AssetViewer";
 import { Markdown } from "./Markdown";
 import { Button } from "./ui/Button";
-import { AssetThumb, Badge, EmptyState, KIND_META } from "./ui/Misc";
+import { AssetThumb, Badge, CoverPlaceholder, EmptyState, KIND_META } from "./ui/Misc";
 
 type TrackAction = "try_out" | "asset_open" | "download";
 
-function SidebarSection({ title, icon: Icon, count, children }: { title: string; icon: typeof Film; count: number; children: React.ReactNode }) {
+function SidebarSection({ title, icon: Icon, count, ref, children }: { title: string; icon: typeof Film; count: number; ref?: Ref<HTMLElement>; children: React.ReactNode }) {
   return (
-    <section className="card p-4" aria-label={title}>
+    // tabIndex lets the "Resources" shortcut move focus here; scroll-mt leaves room for the sticky header
+    <section ref={ref} tabIndex={-1} className="card scroll-mt-20 p-4" aria-label={title}>
       <h2 className="mb-3 flex items-center gap-2 px-1 text-[15px] font-bold">
         <Icon className="h-4 w-4 text-brand-500" />
         {title}
@@ -60,7 +61,7 @@ function AssetTile({ a, onOpen, allowDownload, onTrack }: { a: Asset; onOpen: ()
         <a
           href={a.download_url}
           onClick={() => onTrack("download", a)}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg bg-black/55 text-white opacity-0 backdrop-blur transition hover:bg-black/75 focus:opacity-100 group-hover:opacity-100"
+          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg bg-black/75 text-white opacity-0 transition hover:bg-black focus:opacity-100 group-hover:opacity-100 any-pointer-coarse:h-11 any-pointer-coarse:w-11 any-pointer-coarse:opacity-100"
           aria-label={`Download ${a.title}`}
           title="Download"
         >
@@ -78,6 +79,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
   const [autoplay, setAutoplay] = useState(false);
   const [copied, setCopied] = useState(false);
   const playerRef = useRef<HTMLDivElement>(null);
+  const resourcesRef = useRef<HTMLElement>(null);
 
   useEffect(() => setCurrentId(view.featured_video?.id ?? null), [view.id, view.featured_video?.id]);
 
@@ -102,6 +104,11 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
     }
   };
 
+  const showResources = () => {
+    resourcesRef.current?.scrollIntoView({ block: "start" });
+    resourcesRef.current?.focus({ preventScroll: true });
+  };
+
   const present = () => {
     const el = playerRef.current;
     if (el?.requestFullscreen) el.requestFullscreen().catch(() => undefined);
@@ -117,10 +124,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
           ) : view.cover_url ? (
             <img src={view.cover_url} alt="" className="aspect-video w-full object-cover" />
           ) : (
-            <div className="relative flex aspect-video w-full items-center justify-center" style={{ background: gradientFor(view.name, view.project.color) }}>
-              <div className="grid-dots absolute inset-0 opacity-30" />
-              <span className="relative font-display text-7xl font-extrabold text-white/90">{view.name.slice(0, 1)}</span>
-            </div>
+            <CoverPlaceholder name={view.name} color={view.project.color} className="aspect-video w-full text-7xl" />
           )}
         </div>
 
@@ -135,7 +139,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             {view.try_url && (
-              <Button variant="gradient" size="lg" onClick={tryOut} icon={<Rocket className="h-[18px] w-[18px]" />}>
+              <Button size="lg" onClick={tryOut} icon={<Rocket className="h-[18px] w-[18px]" />}>
                 Try out solution
               </Button>
             )}
@@ -147,6 +151,12 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
             <Button variant="outline" size="lg" onClick={share} icon={copied ? <Check className="h-[18px] w-[18px] text-emerald-500" /> : <Share2 className="h-[18px] w-[18px]" />}>
               {copied ? "Copied" : "Share"}
             </Button>
+            {/* On smaller screens, resources come after the whole description */}
+            {view.assets.length > 0 && (
+              <Button variant="outline" size="lg" onClick={showResources} className="lg:hidden" icon={<Paperclip className="h-[18px] w-[18px]" />}>
+                Resources ({view.assets.length})
+              </Button>
+            )}
           </div>
         </div>
 
@@ -201,7 +211,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
           </SidebarSection>
         )}
 
-        <SidebarSection title="Resources" icon={Paperclip} count={view.assets.length}>
+        <SidebarSection ref={resourcesRef} title="Resources" icon={Paperclip} count={view.assets.length}>
           {view.assets.length === 0 ? (
             <EmptyState icon={Link2} title="No resources" description="No additional assets are shared for this solution." className="py-8" />
           ) : (
@@ -228,16 +238,14 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
         </SidebarSection>
 
         {view.try_url && (
-          <div className="relative overflow-hidden rounded-3xl bg-brand-gradient p-5 text-white shadow-glow">
-            <div className="grid-dots absolute inset-0 opacity-20" />
-            <div className="relative">
-              <Rocket className="h-6 w-6" />
-              <div className="mt-3 text-lg font-bold">See it live</div>
-              <p className="mt-1 text-sm text-white/80">Launch the interactive environment in a new window.</p>
-              <button onClick={tryOut} className={cn("mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-brand-700 shadow transition hover:bg-white/90")}>
-                Try out solution
-              </button>
+          <div className="card p-5">
+            <div className="flex items-center gap-2 text-[15px] font-bold">
+              <Rocket className="h-4 w-4 text-brand-500" aria-hidden /> See it live
             </div>
+            <p className="mt-1 text-sm text-fg-muted">Launch the interactive environment in a new window.</p>
+            <Button variant="outline" onClick={tryOut} className="mt-4">
+              Try out solution
+            </Button>
           </div>
         )}
       </aside>

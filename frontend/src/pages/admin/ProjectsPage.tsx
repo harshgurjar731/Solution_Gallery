@@ -81,7 +81,7 @@ export default function ProjectsPage() {
         title="Projects"
         description="Organise your solutions into projects. Each project maps to its own directory in Azure Blob Storage."
         actions={
-          <Button variant="gradient" icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>
+          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>
             New project
           </Button>
         }

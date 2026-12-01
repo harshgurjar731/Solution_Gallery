@@ -59,7 +59,7 @@ export function PreviewTab({ solution }: { solution: SolutionAdmin }) {
       ) : preview.isError || !preview.data ? (
         <EmptyState icon={EyeOff} title="No access" description="This audience can't see the solution. Grant access in the Access & views tab." />
       ) : (
-        <div className="rounded-[28px] border border-dashed border-line-strong bg-mesh p-4 sm:p-6">
+        <div className="rounded-[28px] border border-dashed border-line-strong bg-bg p-4 sm:p-6">
           <SolutionViewer view={preview.data} preview />
         </div>
       )}

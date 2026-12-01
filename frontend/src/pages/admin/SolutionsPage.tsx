@@ -5,9 +5,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { LoadError, useRetry } from "@/components/LoadError";
 import { ButtonLink } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
-import { Badge, EmptyState, PageHeader, Skeleton, Tabs } from "@/components/ui/Misc";
+import { Badge, CoverPlaceholder, EmptyState, FilterButtons, PageHeader, Skeleton } from "@/components/ui/Misc";
 import { api } from "@/lib/api";
-import { gradientFor, timeAgo } from "@/lib/format";
+import { timeAgo } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/theme";
 import type { Project, SolutionCard } from "@/lib/types";
 
@@ -47,17 +47,18 @@ export default function SolutionsPage() {
         title="Solutions"
         description="Create solutions, upload their assets and decide who sees what."
         actions={
-          <ButtonLink to={`/admin/solutions/new${projectId ? `?project=${projectId}` : ""}`} variant="gradient" icon={<Plus className="h-4 w-4" />}>
+          <ButtonLink to={`/admin/solutions/new${projectId ? `?project=${projectId}` : ""}`} icon={<Plus className="h-4 w-4" />}>
             New solution
           </ButtonLink>
         }
       />
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <Tabs
+        <FilterButtons
+          label="Filter by status"
           value={status}
           onChange={setStatus}
-          tabs={[
+          options={[
             { value: "all", label: "All", count: count(scoped.length) },
             { value: "published", label: "Published", count: count(scoped.filter((s) => s.status === "published").length) },
             { value: "draft", label: "Drafts", count: count(scoped.filter((s) => s.status === "draft").length) },
@@ -118,9 +119,7 @@ export default function SolutionsPage() {
                   {s.cover_url ? (
                     <img src={s.cover_url} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center font-display text-2xl font-extrabold text-white" style={{ background: gradientFor(s.name, s.project.color) }}>
-                      {s.name.slice(0, 1)}
-                    </div>
+                    <CoverPlaceholder name={s.name} color={s.project.color} className="h-full w-full text-2xl" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">

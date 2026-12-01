@@ -46,13 +46,13 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <div className="m-3 overflow-hidden rounded-2xl bg-brand-gradient p-4 text-white shadow-glow">
+      <div className="m-3 rounded-2xl border border-line bg-surface-2 p-4">
         <div className="text-sm font-bold">Admin view</div>
-        <p className="mt-1 text-xs text-white/80">Shows every published solution. To check what an audience sees, use a solution's Preview tab.</p>
+        <p className="mt-1 text-xs text-fg-muted">Shows every published solution. To check what an audience sees, use a solution's Preview tab.</p>
         <Link
           to="/"
           onClick={onNavigate}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white/20 px-3 py-1.5 text-xs font-semibold backdrop-blur transition hover:bg-white/30"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-brand-400"
         >
           Open gallery <ExternalLink className="h-3.5 w-3.5" />
         </Link>
@@ -83,7 +83,7 @@ export function AdminLayout() {
         </div>
       )}
       <div className="lg:pl-64">
-        <header className="glass sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:px-8">
           <button className="rounded-lg p-2 text-fg-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>

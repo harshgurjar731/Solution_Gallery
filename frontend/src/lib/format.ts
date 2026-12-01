@@ -50,12 +50,3 @@ export function fileExt(name?: string | null): string {
   const i = name.lastIndexOf(".");
   return i > 0 ? name.slice(i + 1).toUpperCase() : "";
 }
-
-/** Deterministic pleasant gradient from a string (used for placeholders). */
-export function gradientFor(seed: string, base?: string): string {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  const a = base ?? `hsl(${h} 75% 58%)`;
-  const b = `hsl(${(h + 48) % 360} 80% 52%)`;
-  return `linear-gradient(135deg, ${a} 0%, ${b} 100%)`;
-}

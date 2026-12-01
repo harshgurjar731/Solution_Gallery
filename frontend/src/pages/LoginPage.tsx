@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, EyeOff, Film, Lock, Mail, Presentation, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, Play } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
@@ -7,6 +7,7 @@ import { Logo } from "@/components/ui/Misc";
 import { ThemeToggle } from "@/components/layout/UserMenu";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/format";
 import { useDocumentTitle } from "@/lib/theme";
 
 export function LoginPage() {
@@ -39,49 +40,49 @@ export function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      {/* Showcase panel */}
-      <div className="relative hidden overflow-hidden bg-slate-950 lg:block">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.55),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(217,70,239,0.4),transparent_55%)]" />
-        <div className="grid-dots absolute inset-0 opacity-20" />
-        <div className="relative flex h-full flex-col justify-between p-12 text-white">
-          <div className="[&_span]:!text-white">
-            <Logo />
-          </div>
-          <div className="max-w-lg">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5" /> Your solutions, beautifully showcased
+      {/* Showcase panel: what the gallery holds (a video, a deck and a document) */}
+      <div className="hidden border-r border-line bg-surface-2 lg:block">
+        <div className="flex h-full flex-col justify-between gap-10 p-12">
+          <Logo />
+          <div className="w-full max-w-lg">
+            <div className="grid grid-cols-2 gap-4" aria-hidden>
+              <div className="col-span-2 flex aspect-video items-center justify-center rounded-2xl bg-brand-600 text-white">
+                <span className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white">
+                  <Play className="ml-1 h-7 w-7" fill="currentColor" />
+                </span>
+              </div>
+              <div className="flex aspect-video flex-col justify-between rounded-xl border border-line bg-surface p-4">
+                <span className="h-2 w-1/2 rounded-full bg-fg" />
+                <span className="flex h-1/2 items-end gap-2">
+                  {["40%", "65%", "50%", "100%"].map((height, i) => (
+                    <span key={i} className={cn("flex-1 rounded-sm", i === 3 ? "bg-brand-600" : "bg-surface-3")} style={{ height }} />
+                  ))}
+                </span>
+              </div>
+              <div className="flex aspect-video flex-col gap-2.5 rounded-xl border border-line bg-surface p-4">
+                <span className="mb-1 h-2 w-2/3 rounded-full bg-fg" />
+                {["100%", "92%", "97%", "60%"].map((width) => (
+                  <span key={width} className="h-1.5 rounded-full bg-surface-3" style={{ width }} />
+                ))}
+              </div>
             </div>
-            <h1 className="text-4xl font-extrabold leading-[1.1] xl:text-5xl">
-              Every demo, deck and asset — <span className="bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-pink-300 bg-clip-text text-transparent">ready to present.</span>
-            </h1>
-            <p className="mt-5 text-lg text-white/70">
-              One curated home for your solution portfolio. Share the right story with the right customer, every time.
+            <p className="mt-10 text-balance font-display text-3xl font-extrabold leading-tight tracking-tight xl:text-4xl">
+              Every demo, deck and asset, ready to present.
             </p>
-            <div className="mt-10 grid grid-cols-3 gap-3">
-              {[
-                { icon: Film, label: "Demo videos" },
-                { icon: Presentation, label: "Pitch decks" },
-                { icon: ShieldCheck, label: "Granular access" },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                  <Icon className="h-5 w-5 text-indigo-300" />
-                  <div className="mt-3 text-sm font-semibold">{label}</div>
-                </div>
-              ))}
-            </div>
+            <p className="mt-4 text-lg text-fg-muted">One curated home for your solution portfolio. Share the right story with the right customer, every time.</p>
           </div>
-          <p className="text-xs text-white/40">© {new Date().getFullYear()} Solution Gallery</p>
+          <p className="text-xs text-fg-muted">© {new Date().getFullYear()} Solution Gallery</p>
         </div>
       </div>
 
       {/* Form */}
-      <div className="relative flex items-center justify-center bg-mesh px-6 py-12">
+      <div className="relative flex items-center justify-center bg-surface px-6 py-12">
         <ThemeToggle className="absolute right-5 top-5" />
         <div className="w-full max-w-sm animate-slide-up">
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h2 className="text-[28px] font-extrabold">Welcome back</h2>
+          <h1 className="text-[28px] font-extrabold">Welcome back</h1>
           <p className="mt-1.5 text-fg-muted">Sign in to access your solution gallery.</p>
 
           <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
@@ -126,11 +127,11 @@ export function LoginPage() {
                 {error}
               </div>
             )}
-            <Button type="submit" variant="gradient" size="lg" loading={busy} disabled={!email || !password} className="w-full">
+            <Button type="submit" size="lg" loading={busy} disabled={!email || !password} className="w-full">
               Sign in <ArrowRight className="h-4 w-4" />
             </Button>
           </form>
-          <p className="mt-8 text-center text-xs text-fg-subtle">Accounts are provisioned by your administrator.</p>
+          <p className="mt-8 text-center text-xs text-fg-muted">Accounts are provisioned by your administrator.</p>
         </div>
       </div>
     </div>

@@ -82,7 +82,7 @@ function Segmented<T extends string>({ value, onChange, options }: { value: T; o
               on ? "border-brand-500 bg-brand-500/5" : "border-line bg-surface hover:border-line-strong",
             )}
           >
-            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", on ? "bg-brand-gradient text-white shadow-glow" : "bg-surface-2 text-fg-muted")}>
+            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", on ? "bg-brand-600 text-white" : "bg-surface-2 text-fg-muted")}>
               <o.icon className="h-5 w-5" />
             </span>
             <span>
@@ -394,7 +394,7 @@ export default function SettingsPage() {
             </section>
           )}
 
-          <div className="glass sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-line p-3 shadow-lift">
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-line bg-surface p-3 shadow-lift">
             {s.source === "ui" && (
               <Button variant="ghost" icon={<RotateCcw className="h-4 w-4" />} className="mr-auto" onClick={() => setConfirmReset(true)}>
                 Use environment defaults

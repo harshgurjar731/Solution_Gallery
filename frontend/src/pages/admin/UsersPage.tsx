@@ -217,7 +217,7 @@ export default function UsersPage() {
         title="Users"
         description="Onboard customers, partners and colleagues, and control what each of them can access."
         actions={
-          <Button variant="gradient" icon={<UserPlus className="h-4 w-4" />} onClick={() => setEditing(null)}>
+          <Button icon={<UserPlus className="h-4 w-4" />} onClick={() => setEditing(null)}>
             Onboard user
           </Button>
         }

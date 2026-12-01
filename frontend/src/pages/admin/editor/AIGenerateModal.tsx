@@ -78,7 +78,7 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
       size="full"
       title={
         <span className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-glow">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white">
             <Sparkles className="h-4 w-4" />
           </span>
           Generate with AI
@@ -92,7 +92,6 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
             Cancel
           </Button>
           <Button
-            variant="gradient"
             icon={<Check className="h-4 w-4" />}
             disabled={!output || running}
             onClick={() => {
@@ -169,7 +168,7 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
               Stop generating
             </Button>
           ) : (
-            <Button variant="gradient" size="lg" className="w-full" disabled={!!disabled || !hasInput} icon={output ? <RotateCcw className="h-4 w-4" /> : <Wand2 className="h-4 w-4" />} onClick={run}>
+            <Button size="lg" className="w-full" disabled={!!disabled || !hasInput} icon={output ? <RotateCcw className="h-4 w-4" /> : <Wand2 className="h-4 w-4" />} onClick={run}>
               {output ? "Regenerate" : mode === "improve" ? "Improve description" : "Generate description"}
             </Button>
           )}
@@ -187,11 +186,8 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
             </>
           ) : (
             <div className="flex h-full min-h-[380px] flex-col items-center justify-center text-center">
-              <div className="relative mb-4">
-                <div className={`absolute inset-0 rounded-2xl bg-brand-gradient blur-xl ${running ? "animate-pulse opacity-60" : "opacity-25"}`} />
-                <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white">
-                  <Sparkles className="h-6 w-6" />
-                </div>
+              <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 ${running ? "animate-pulse" : ""}`}>
+                <Sparkles className="h-6 w-6" />
               </div>
               <div className="font-bold">{running ? "Writing your description…" : "Your AI draft appears here"}</div>
               <p className="mt-1 max-w-sm text-sm text-fg-muted">Fill in a few details on the left. You can edit everything before saving.</p>
