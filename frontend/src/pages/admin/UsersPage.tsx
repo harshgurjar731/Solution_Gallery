@@ -17,7 +17,7 @@ export function RolePicker({ roles, value, onChange }: { roles: Role[]; value: s
   if (!roles.length)
     return (
       <p className="text-sm text-fg-subtle">
-        No roles yet. <Link to="/admin/roles" className="font-semibold text-brand-600 hover:underline">Create audiences</Link> to grant access in bulk.
+        No roles yet. <Link to="/admin/roles" className="font-medium text-brand-600 hover:underline">Create audiences</Link> to grant access in bulk.
       </p>
     );
   return (
@@ -31,12 +31,11 @@ export function RolePicker({ roles, value, onChange }: { roles: Role[]; value: s
             aria-pressed={on}
             onClick={() => onChange(on ? value.filter((x) => x !== r.id) : [...value, r.id])}
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold transition",
-              on ? "border-transparent text-white shadow-sm" : "border-line bg-surface text-fg-muted hover:border-line-strong",
+              "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-[background-color,box-shadow] duration-[var(--dur-micro)]",
+              on ? "bg-brand-600 text-on-brand" : "bg-glass text-fg shadow-[var(--edge-light),0_0_0_1px_var(--color-rule)] hover:shadow-[var(--edge-light),0_0_0_1px_var(--color-shade)]",
             )}
-            style={on ? { background: r.color } : undefined}
           >
-            {on ? <Check className="h-3.5 w-3.5" /> : <span className="h-2 w-2 rounded-full" style={{ background: r.color }} />}
+            {on ? <Check className="h-3.5 w-3.5" aria-hidden /> : <span className="h-2 w-2 rounded-full" style={{ background: r.color }} aria-hidden />}
             {r.name}
           </button>
         );
@@ -49,19 +48,19 @@ function TempPassword({ email, password, onClose }: { email: string; password: s
   const [copied, setCopied] = useState(false);
   return (
     <Modal open onClose={onClose} size="sm" title="Share these credentials" description="This temporary password is shown only once. The user will be asked to change it at first sign-in." footer={<Button onClick={onClose}>Done</Button>}>
-      <div className="space-y-3 rounded-2xl border border-line bg-surface-2 p-4 font-mono text-sm">
+      <div className="space-y-3 rounded-2xl bg-surface-2 p-4 text-sm">
         <div>
-          <div className="text-[11px] font-sans font-semibold uppercase tracking-wide text-fg-subtle">Email</div>
-          {email}
+          <div className="text-[13px] font-medium text-fg-subtle">Email</div>
+          <span className="code">{email}</span>
         </div>
         <div>
-          <div className="text-[11px] font-sans font-semibold uppercase tracking-wide text-fg-subtle">Temporary password</div>
+          <div className="text-[13px] font-medium text-fg-subtle">Temporary password</div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-base font-bold tracking-wider">{password}</span>
+            <span className="code text-base">{password}</span>
             <Button
               size="sm"
               variant="outline"
-              icon={copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              icon={copied ? <Check className="h-3.5 w-3.5 text-good" /> : <Copy className="h-3.5 w-3.5" />}
               onClick={async () => {
                 await navigator.clipboard.writeText(`Email: ${email}\nTemporary password: ${password}\nSign in: ${window.location.origin}/login`);
                 setCopied(true);
@@ -153,9 +152,9 @@ function UserForm({ user, roles, onClose, onCreated }: { user: User | null; role
         <Field label="Audiences / roles" className="sm:col-span-2" hint="Solutions shared with a role become visible to all its members.">
           <RolePicker roles={roles} value={form.role_ids} onChange={(v) => set("role_ids", v)} />
         </Field>
-        <div className="space-y-4 rounded-2xl border border-line bg-surface-2/50 p-4 sm:col-span-2">
+        <div className="space-y-4 border border-line bg-surface-2/50 p-4 sm:col-span-2">
           {user?.credentials_managed && (
-            <p className="text-xs text-fg-subtle">Email, password, admin rights and status of this account come from ADMIN_EMAIL / ADMIN_PASSWORD in the server's env file.</p>
+            <p className="text-xs text-fg-subtle">Email, password, admin rights and status of this account come from ADMIN_EMAIL / ADMIN_PASSWORD in the server’s env file.</p>
           )}
           <Switch checked={form.is_admin} onChange={(v) => set("is_admin", v)} disabled={locked} label="Administrator" description="Full access to the admin console and every solution." />
           <Switch checked={form.is_active} onChange={(v) => set("is_active", v)} disabled={locked} label="Active" description="Inactive users cannot sign in." />
@@ -174,14 +173,14 @@ function AccessDrawer({ user, onClose }: { user: User; onClose: () => void }) {
           <Spinner />
         </div>
       ) : !data?.length ? (
-        <EmptyState icon={Layers} title="No access yet" description="Grant access from a solution's Access & views tab." className="py-10" />
+        <EmptyState icon={Layers} title="No access yet" description="Grant access from a solution’s Access & views tab." className="py-10" />
       ) : (
         <ul className="space-y-2">
           {data.map((s) => (
             <li key={s.id}>
-              <Link to={`/admin/solutions/${s.id}`} className="flex items-center justify-between rounded-xl border border-line p-3 transition hover:bg-surface-2" onClick={onClose}>
+              <Link to={`/admin/solutions/${s.id}`} className="flex items-center justify-between border border-line p-3 transition hover:bg-surface-2" onClick={onClose}>
                 <span>
-                  <span className="font-semibold">{s.name}</span>
+                  <span className="font-medium">{s.name}</span>
                   <span className="block text-xs text-fg-subtle">{s.project.name}</span>
                 </span>
                 <Badge tone={s.status === "published" ? "success" : "warning"}>{s.status}</Badge>
@@ -213,7 +212,7 @@ export default function UsersPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        eyebrow="People"
+       
         title="Users"
         description="Onboard customers, partners and colleagues, and control what each of them can access."
         actions={
@@ -227,13 +226,13 @@ export default function UsersPage() {
       </div>
 
       {users.isLoading ? (
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80" />
       ) : !list.length ? (
         <EmptyState icon={Users} title={users.data?.length ? "No matching users" : "No users yet"} />
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-line bg-surface-2/60 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
+            <thead className="border-b border-line text-[13px] font-medium text-fg-subtle">
               <tr>
                 <th className="px-5 py-3">User</th>
                 <th className="px-5 py-3">Organisation</th>
@@ -247,22 +246,22 @@ export default function UsersPage() {
             </thead>
             <tbody className="divide-y divide-line">
               {list.map((u) => (
-                <tr key={u.id} className="transition hover:bg-surface-2/50">
+                <tr key={u.id} className="transition-colors duration-[var(--dur-micro)] hover:bg-brand-50">
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-3">
                       <Avatar name={u.full_name} size={36} />
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 font-semibold">
+                        <div className="flex items-center gap-1.5 font-medium">
                           {u.full_name}
-                          {u.is_admin && <ShieldCheck className="h-4 w-4 text-brand-500" aria-label="Administrator" />}
+                          {u.is_admin && <ShieldCheck className="h-4 w-4" aria-label="Administrator" />}
                           {u.credentials_managed && <Badge>env</Badge>}
                         </div>
-                        <div className="truncate text-xs text-fg-subtle">{u.email}</div>
+                        <div className="truncate text-[13px] text-fg-subtle">{u.email}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-5 py-3.5 text-fg-muted">
-                    {u.organization || "—"}
+                    {u.organization || <span className="text-fg-subtle">None</span>}
                     {u.job_title && <div className="text-xs text-fg-subtle">{u.job_title}</div>}
                   </td>
                   <td className="px-5 py-3.5">
@@ -273,12 +272,12 @@ export default function UsersPage() {
                           {r.name}
                         </Badge>
                       ))}
-                      {!u.is_admin && !u.roles.length && <span className="text-xs text-fg-subtle">—</span>}
+                      {!u.is_admin && !u.roles.length && <span className="text-[13px] text-fg-subtle">None</span>}
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
                     {u.is_active ? <Badge tone="success">Active</Badge> : <Badge tone="danger">Disabled</Badge>}
-                    {u.must_change_password && <div className="mt-1 text-[11px] text-amber-600">Pending first sign-in</div>}
+                    {u.must_change_password && <div className="mt-1 text-[12.5px] text-caution">Pending first sign-in</div>}
                   </td>
                   <td className="px-5 py-3.5 text-fg-muted">{timeAgo(u.last_login_at)}</td>
                   <td className="px-5 py-3.5">
@@ -298,7 +297,7 @@ export default function UsersPage() {
                         title="Delete"
                         aria-label={`Delete ${u.full_name}`}
                         disabled={u.id === me?.id || u.credentials_managed}
-                        className="hover:bg-rose-500/10 hover:text-rose-600"
+                        className="hover:bg-danger/10 hover:text-danger"
                         onClick={() => setDeleting(u)}
                       >
                         <Trash2 className="h-4 w-4" />

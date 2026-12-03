@@ -7,22 +7,23 @@ type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger";
 type Size = "sm" | "md" | "lg" | "icon" | "icon-sm";
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-semibold transition-all duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-[background-color,color,box-shadow,transform] duration-[var(--dur-micro)] select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-45";
 
+// Pills: a pool-blue primary with a lit top edge beside a clear white secondary on a hairline. Red is kept for the one destructive act.
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white shadow-sm hover:bg-brand-700 shadow-brand-600/20",
-  secondary: "bg-surface-2 text-fg hover:bg-surface-3 border border-line",
-  outline: "border border-line-strong bg-surface text-fg hover:bg-surface-2 hover:border-brand-400",
+  primary: "bg-brand-600 text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] hover:bg-brand-700",
+  secondary: "bg-surface-2 text-fg hover:bg-surface-3",
+  outline: "bg-glass text-fg shadow-[var(--edge-light),0_0_0_1px_var(--color-rule)] hover:shadow-[var(--edge-light),0_0_0_1px_var(--color-shade)]",
   ghost: "text-fg-muted hover:text-fg hover:bg-surface-2",
-  danger: "bg-rose-600 text-white hover:bg-rose-700 shadow-sm shadow-rose-600/20",
+  danger: "bg-danger text-on-brand hover:brightness-95",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-8 px-3 text-[13px]",
+  sm: "h-8 px-3 text-sm",
   md: "h-10 px-4 text-sm",
   lg: "h-12 px-6 text-[15px]",
   icon: "h-10 w-10",
-  "icon-sm": "h-8 w-8 rounded-lg",
+  "icon-sm": "h-8 w-8",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

@@ -9,3 +9,19 @@ backend/static/
 .env
 .env.local
 *.db
+
+# Local tool and editor state (per developer, not part of the app)
+.claude/
+.hallmark/
+
+# Logs and test output
+*.log
+npm-debug.log*
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local env overrides (keep .env.example tracked)
+.env.*.local

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, Eye, FileText, Paperclip, ShieldCheck, Trash2, UploadCloud } from "lucide-react";
+import { Eye, FileText, Paperclip, ShieldCheck, Trash2, UploadCloud } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -24,7 +24,9 @@ function tabLabel(label: string, unsaved: boolean) {
   return (
     <>
       {label}
-      <span className="h-1.5 w-1.5 rounded-full bg-amber-500" title="Unsaved changes" aria-hidden />
+      <span className="code text-brand-600" title="Unsaved changes" aria-hidden>
+        *
+      </span>
       <span className="sr-only">(unsaved changes)</span>
     </>
   );
@@ -66,7 +68,7 @@ export default function SolutionEditor() {
     mutationFn: (status: "draft" | "published") => api.patch<SolutionAdmin>(`/api/admin/solutions/${id}`, { status }),
     onSuccess: (d) => {
       setData(d);
-      toast.success(d.status === "published" ? "Solution published — visible to granted audiences" : "Moved back to draft");
+      toast.success(d.status === "published" ? "Solution published. Granted audiences can see it now." : "Moved back to draft");
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -93,23 +95,19 @@ export default function SolutionEditor() {
 
   return (
     <div className="animate-fade-in">
-      <Link to="/admin/solutions" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-fg-muted hover:text-fg">
-        <ChevronLeft className="h-4 w-4" /> Solutions
+      <Link to="/admin/solutions" className="link mb-6 inline-block py-1 text-sm font-medium">
+        Solutions
       </Link>
 
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            {s ? (
-              <>
-                <Badge color={s.project.color}>{s.project.name}</Badge>
-                <Badge tone={s.status === "published" ? "success" : "warning"}>{s.status === "published" ? "Published" : "Draft"}</Badge>
-              </>
-            ) : (
-              <Badge tone="brand">New</Badge>
-            )}
-          </div>
-          <h1 className="truncate text-2xl font-extrabold sm:text-[28px]">{s?.name ?? "Create a solution"}</h1>
+          {s && (
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <Badge color={s.project.color}>{s.project.name}</Badge>
+              <Badge tone={s.status === "published" ? "success" : "warning"}>{s.status === "published" ? "Published" : "Draft"}</Badge>
+            </div>
+          )}
+          <h1 className="truncate text-[clamp(1.9rem,1.4rem+1.4vw,2.6rem)] leading-[1.1]">{s?.name ?? "Create a solution"}</h1>
         </div>
         {s && (
           <div className="flex flex-wrap gap-2">

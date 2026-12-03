@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FolderKanban, FolderOpen, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { FolderKanban, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -77,7 +77,7 @@ export default function ProjectsPage() {
   return (
     <div className="animate-fade-in" onClick={() => menu && setMenu(null)}>
       <PageHeader
-        eyebrow="Portfolio"
+       
         title="Projects"
         description="Organise your solutions into projects."
         actions={
@@ -87,9 +87,9 @@ export default function ProjectsPage() {
         }
       />
       {isLoading ? (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 pb-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-48 rounded-3xl" />
+            <Skeleton key={i} className="h-48" />
           ))}
         </div>
       ) : !data?.length ? (
@@ -104,17 +104,14 @@ export default function ProjectsPage() {
           }
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 pb-4 md:grid-cols-2 xl:grid-cols-3">
           {data.map((p) => (
-            <div key={p.id} className="card group relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
-              <div className="h-1.5" style={{ background: p.color }} />
+            <div key={p.id} className="plate group relative flex flex-col transition-[box-shadow,transform] duration-[var(--dur-short)] hover:-translate-y-[3px] hover:shadow-[var(--edge-light),var(--shadow-card-hover)]">
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm" style={{ background: p.color }}>
-                    <FolderOpen className="h-5 w-5" />
-                  </span>
+                  <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <Link to={`/admin/solutions?project=${p.id}`} className="line-clamp-1 text-[17px] font-bold hover:text-brand-600 after:absolute after:inset-0">
+                    <Link to={`/admin/solutions?project=${p.id}`} className="line-clamp-1 font-display text-xl leading-tight after:absolute after:inset-0 focus-visible:outline-none">
                       {p.name}
                     </Link>
                   </div>
@@ -131,24 +128,24 @@ export default function ProjectsPage() {
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                     {menu === p.id && (
-                      <div className="absolute right-0 top-9 z-20 w-40 animate-scale-in rounded-xl border border-line bg-surface p-1 shadow-lift">
-                        <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-surface-2" onClick={() => setEditing(p)}>
+                      <div className="absolute right-0 top-9 z-20 w-40 animate-scale-in rounded-2xl bg-surface p-1.5 shadow-lift">
+                        <button className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors duration-[var(--dur-micro)] hover:bg-surface-2" onClick={() => setEditing(p)}>
                           <Pencil className="h-4 w-4" /> Edit
                         </button>
-                        <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-rose-600 hover:bg-rose-500/10" onClick={() => setDeleting(p)}>
+                        <button className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-danger transition-colors duration-[var(--dur-micro)] hover:bg-danger-soft" onClick={() => setDeleting(p)}>
                           <Trash2 className="h-4 w-4" /> Delete
                         </button>
                       </div>
                     )}
                   </div>
                 </div>
-                <p className="mt-3 line-clamp-2 min-h-10 text-sm text-fg-muted">{p.description || "No description"}</p>
-                <div className="mt-auto flex items-center gap-4 pt-5 text-xs font-medium text-fg-subtle">
+                <p className="mb-5 mt-3 line-clamp-2 min-h-10 text-sm text-fg-muted">{p.description || "No description"}</p>
+                <div className="mt-auto flex items-center gap-4 border-t border-line pt-3 text-[13px] text-fg-subtle">
                   <span>
-                    <b className="text-fg">{p.solution_count}</b> solutions
+                    <span className="code text-fg">{p.solution_count}</span> solutions
                   </span>
                   <span>
-                    <b className="text-fg">{p.published_count}</b> published
+                    <span className="code text-fg">{p.published_count}</span> published
                   </span>
                   <span className="ml-auto">Updated {timeAgo(p.updated_at)}</span>
                 </div>

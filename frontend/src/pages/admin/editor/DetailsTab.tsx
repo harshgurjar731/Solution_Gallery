@@ -30,11 +30,11 @@ function TagInput({ value, onChange }: { value: string[]; onChange: (v: string[]
     } else if (e.key === "Backspace" && !draft && value.length) onChange(value.slice(0, -1));
   };
   return (
-    <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-1.5 focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15">
+    <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-1.5 shadow-[var(--edge-light)] transition-colors duration-[var(--dur-micro)] hover:border-line-strong focus-within:border-brand-600 focus-within:outline-2 focus-within:outline-brand-600/40">
       {value.map((t) => (
-        <span key={t} className="inline-flex items-center gap-1 rounded-lg bg-brand-500/10 py-0.5 pl-2 pr-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
+        <span key={t} className="inline-flex items-center gap-1 rounded-full bg-brand-50 py-0.5 pl-2.5 pr-1 text-[13px] font-medium text-brand-700">
           #{t}
-          <button type="button" onClick={() => onChange(value.filter((x) => x !== t))} className="rounded p-0.5 hover:bg-brand-500/20" aria-label={`Remove ${t}`}>
+          <button type="button" onClick={() => onChange(value.filter((x) => x !== t))} className="rounded-full p-0.5 transition-colors duration-[var(--dur-micro)] hover:bg-brand-600 hover:text-on-brand" aria-label={`Remove ${t}`}>
             <X className="h-3 w-3" />
           </button>
         </span>
@@ -97,7 +97,7 @@ export function DetailsTab({
     setForm((f) => rebase(f, saved, next));
   }
   // Only once we know: if the check fails, the AI dialog explains any problem
-  const aiOff = ai.data && !ai.data.enabled ? "Your server isn't set up for AI yet" : undefined;
+  const aiOff = ai.data && !ai.data.enabled ? "Your server isn’t set up for AI yet" : undefined;
   const [view, setView] = useState<"write" | "split" | "preview">("split");
   const [aiOpen, setAiOpen] = useState<null | "generate" | "improve">(null);
   const [pendingImport, setPendingImport] = useState<{ name: string; text: string } | null>(null);
@@ -126,7 +126,7 @@ export function DetailsTab({
       const next = toForm(d);
       setSaved(next);
       setForm((f) => rebase(f, submitted, next));
-      toast.success(solution ? "Changes saved" : "Solution created — now add your demo videos and assets");
+      toast.success(solution ? "Changes saved" : "Solution created. Now add your demo videos and assets.");
       onSaved(d, !solution);
     },
     onError: (e) => toast.error(errorMessage(e)),
@@ -167,8 +167,8 @@ export function DetailsTab({
     <div className="grid gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
       {/* Meta */}
       <div className="card h-fit space-y-5 p-6">
-        <h2 className="font-bold">Solution details</h2>
-        <Field label="Project" htmlFor="proj" required hint={solution ? "You can't change the project after creating the solution." : undefined}>
+        <h2 className="text-lg">Solution details</h2>
+        <Field label="Project" htmlFor="proj" required hint={solution ? "You can’t change the project after creating the solution." : undefined}>
           <Select id="proj" value={projectId} onChange={(e) => set("project_id", e.target.value)} disabled={!!solution}>
             <option value="" disabled>
               Select a project…
@@ -205,7 +205,7 @@ export function DetailsTab({
       {/* Description */}
       <div className="card flex min-w-0 flex-col overflow-hidden">
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-          <h2 className="mr-auto font-bold">Description</h2>
+          <h2 className="mr-auto text-lg">Description</h2>
           <input
             ref={fileRef}
             type="file"
@@ -226,7 +226,7 @@ export function DetailsTab({
               ...(form.description_md.trim() ? [{ label: "Improve with AI", icon: Wand2, disabledReason: aiOff, onSelect: () => setAiOpen("improve") }] : []),
             ]}
           />
-          <div className="ml-1 hidden rounded-lg border border-line bg-surface-2 p-0.5 sm:flex" role="group" aria-label="Editor layout">
+          <div className="ml-1 hidden border border-line bg-surface-2 p-0.5 sm:flex" role="group" aria-label="Editor layout">
             {[
               { v: "write" as const, icon: Pencil, label: "Write" },
               { v: "split" as const, icon: Columns2, label: "Split" },
@@ -237,7 +237,7 @@ export function DetailsTab({
                 onClick={() => setView(v)}
                 aria-pressed={view === v}
                 title={label}
-                className={cn("rounded-md p-1.5 transition", view === v ? "bg-surface text-fg shadow-sm" : "text-fg-subtle hover:text-fg")}
+                className={cn("p-1.5 transition", view === v ? "bg-surface text-fg" : "text-fg-subtle hover:text-fg")}
               >
                 <Icon className="h-4 w-4" />
                 <span className="sr-only">{label}</span>
@@ -250,8 +250,8 @@ export function DetailsTab({
             <Textarea
               value={form.description_md}
               onChange={(e) => set("description_md", e.target.value)}
-              placeholder={"## Overview\nDescribe the solution in Markdown…\n\n## Key Features\n- **Feature** — what it does"}
-              className="min-h-[560px] resize-none rounded-none border-0 bg-transparent font-mono text-[13px] leading-6 shadow-none focus:ring-0"
+              placeholder={"## Overview\nDescribe the solution in Markdown…\n\n## Key Features\n- **Feature**: what it does"}
+              className="min-h-[560px] resize-none border-0 bg-transparent font-mono text-[13px] leading-6 shadow-none focus:ring-0"
               aria-label="Description markdown"
             />
           )}
@@ -265,7 +265,7 @@ export function DetailsTab({
             </div>
           )}
         </div>
-        <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur">
+        <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-surface/95 px-4 py-3">
           <span className="text-xs text-fg-subtle">
             {form.description_md.trim().split(/\s+/).filter(Boolean).length} words
           </span>

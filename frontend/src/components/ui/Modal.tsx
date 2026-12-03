@@ -76,7 +76,7 @@ export function Modal({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="presentation">
-      <div className="absolute inset-0 animate-fade-in bg-slate-950/55 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-backdrop" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
@@ -85,7 +85,7 @@ export function Modal({
         aria-describedby={describedBy ?? (description ? `${id}-description` : undefined)}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[92vh] w-full animate-scale-in flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl outline-none sm:rounded-3xl",
+          "relative flex max-h-[92vh] w-full animate-scale-in flex-col overflow-hidden rounded-t-3xl bg-surface shadow-lift outline-none sm:rounded-3xl",
           widths[size],
         )}
       >
@@ -93,7 +93,7 @@ export function Modal({
           <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
             <div className="min-w-0">
               <div className="flex items-center gap-3">
-                <h2 id={`${id}-title`} className="text-lg font-bold text-fg">
+                <h2 id={`${id}-title`} className="text-2xl text-fg">
                   {title}
                 </h2>
                 {badge}
@@ -110,7 +110,7 @@ export function Modal({
           </div>
         )}
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-2/50 px-6 py-4">{footer}</div>}
+        {footer && <div className="flex items-center justify-end gap-2 border-t border-line bg-surface-2 px-6 py-4">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -168,11 +168,9 @@ export function ConfirmDialog({
       }
     >
       <div className="flex gap-4 pt-1">
-        <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl", danger ? "bg-rose-500/10 text-rose-600" : "bg-brand-500/10 text-brand-600")}>
-          <AlertTriangle className="h-5 w-5" />
-        </div>
+        <AlertTriangle className={cn("mt-1 h-5 w-5 shrink-0", danger ? "text-danger" : "text-fg")} aria-hidden />
         <div>
-          <h2 id={`${id}-title`} className="text-base font-bold">
+          <h2 id={`${id}-title`} className="text-xl">
             {title}
           </h2>
           <div id={`${id}-message`} className="mt-1 text-sm text-fg-muted">

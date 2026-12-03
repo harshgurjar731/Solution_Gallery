@@ -100,7 +100,7 @@ export function BulkAccessDialog({ solutions, onClose }: { solutions: SolutionCa
                 ?.filter((u) => !u.is_admin && u.is_active)
                 .map((u) => (
                   <option key={u.id} value={`user:${u.id}`}>
-                    {u.full_name} — {u.email}
+                    {u.full_name} ({u.email})
                   </option>
                 ))}
             </optgroup>
@@ -114,10 +114,10 @@ export function BulkAccessDialog({ solutions, onClose }: { solutions: SolutionCa
         </div>
 
         {audience && (
-          <section aria-label="Summary" aria-live="polite" className="rounded-2xl border border-line bg-surface-2 p-4 text-sm">
+          <section aria-label="Summary" aria-live="polite" className="border border-line bg-surface-2 p-4 text-sm">
             {summary.isError ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-rose-700 dark:text-rose-300">{errorMessage(summary.error)}</p>
+                <p className="text-danger">{errorMessage(summary.error)}</p>
                 <Button variant="outline" size="sm" onClick={() => summary.refetch()}>
                   Try again
                 </Button>
@@ -128,18 +128,18 @@ export function BulkAccessDialog({ solutions, onClose }: { solutions: SolutionCa
               <div className="space-y-4">
                 {result.added.length > 0 ? (
                   <Names title={`${name} will get access to ${plural(result.added.length)}`} solutions={named(result.added)}>
-                    They'll see all of each solution's assets, including any you add later. They can only see drafts once they're published.
+                    They’ll see all of each solution’s assets, including any you add later. They can only see drafts once they’re published.
                   </Names>
                 ) : (
-                  <p className="font-semibold">{name} already has access to all of these, so there's nothing to add.</p>
+                  <p className="font-medium">{name} already has access to all of these, so there’s nothing to add.</p>
                 )}
                 {result.unchanged.length > 0 && result.added.length > 0 && (
-                  <Names title={`${plural(result.unchanged.length)} won't change`} solutions={named(result.unchanged)}>
+                  <Names title={`${plural(result.unchanged.length)} won’t change`} solutions={named(result.unchanged)}>
                     {name} already has access to these.
                   </Names>
                 )}
                 {result.via_role.length > 0 && (
-                  <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-900 dark:text-amber-100">
+                  <div className="flex items-start gap-3 border border-caution/30 bg-caution/10 p-3 text-caution">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <Names title={`${name} may see more of ${plural(result.via_role.length)}`} solutions={named(result.via_role)}>
                       They already have access to these through a role. This adds to what the role lets them see or do.
@@ -151,7 +151,7 @@ export function BulkAccessDialog({ solutions, onClose }: { solutions: SolutionCa
           </section>
         )}
         {error && (
-          <p role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">
+          <p role="alert" className="text-sm font-medium text-danger">
             {error}
           </p>
         )}
@@ -163,7 +163,7 @@ export function BulkAccessDialog({ solutions, onClose }: { solutions: SolutionCa
 function Names({ title, solutions, children }: { title: string; solutions: SolutionCard[]; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="font-semibold">{title}</p>
+      <p className="font-medium">{title}</p>
       <ul className="my-1.5 max-h-40 list-disc overflow-y-auto pl-5">
         {solutions.map((s) => (
           <li key={s.id}>

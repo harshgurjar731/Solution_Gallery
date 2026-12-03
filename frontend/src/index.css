@@ -1,178 +1,228 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: Refract (by request, option C of four) · redesign: full
+ * nav: kept (floating top bar for the gallery, sidebar for the admin console) · signature: the solution tile, a clear rounded plate whose cover sits inset like a photograph in a frame, casting a water-tinted shadow · states: loading, empty, error, full · refract: water, colourway Harbour navy (user choice, option 3 of 7), light ground shown only as the shade on the gallery head; dark mode derived (night harbour)
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · override 2a · the user asked for the aqua shade gradient (diagonal wash, G2) with a soft lift (S2) on the gallery head, login and storage panels */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: H, an app has no hero; the gallery head panel carries the shade instead of a live caustic canvas, which an app screen does not earn */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Tailwind names point at the Refract tokens (tokens.css). The names differ from the tokens so nothing refers to itself. */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: ui-monospace, monospace;
+
+  --color-bg: var(--color-paper);
+  --color-surface: var(--color-plate);
+  --color-surface-2: var(--color-paper-2);
+  --color-surface-3: var(--color-paper-3);
+  --color-line: var(--color-rule);
+  --color-line-strong: var(--color-rule-strong);
+  --color-fg: var(--color-ink);
+  --color-fg-muted: var(--color-ink-2);
+  --color-fg-subtle: var(--color-muted);
+  --color-glass: var(--color-glass);
+  --color-shade: var(--color-shade);
+
+  /* Navy is the one signal: the primary action, the current selection, focus, links on hover */
+  --color-brand-50: var(--color-accent-soft);
+  --color-brand-100: var(--color-accent-soft);
+  --color-brand-200: var(--color-accent-soft);
+  --color-brand-300: var(--color-accent);
+  --color-brand-400: var(--color-accent);
+  --color-brand-500: var(--color-accent);
+  --color-brand-600: var(--color-accent);
+  --color-brand-700: var(--color-accent-hi);
+  --color-on-brand: var(--color-accent-ink);
+
+  --color-danger: var(--color-error);
+  --color-danger-soft: var(--color-error-soft);
+  --color-good: var(--color-success);
+  --color-good-soft: var(--color-success-soft);
+  --color-caution: var(--color-warning);
+  --color-caution-soft: var(--color-warning-soft);
+
+  --color-stage: var(--color-media);
+  --color-on-stage: var(--color-on-media);
+  --color-backdrop: var(--color-scrim);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-lift: var(--shadow-overlay);
+  --shadow-soft: var(--shadow-soft);
+}
+
+/* Rounded like worn pool tiles: 22px panels, 12px inside them, pills for controls */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 22px;
+  --radius-4xl: 28px;
 
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 18px 40px -12px rgb(15 23 42 / 0.22);
-
-  --animate-fade-in: fade-in 0.25s ease-out both;
-  --animate-scale-in: scale-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-slide-up: slide-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in var(--dur-short) var(--ease-out) both;
+  --animate-scale-in: fade-in var(--dur-micro) var(--ease-out) both;
+  --animate-slide-up: fade-in var(--dur-short) var(--ease-out) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
-  @keyframes scale-in {
-    from { opacity: 0; transform: scale(0.96) translateY(6px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  @keyframes slide-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
   @keyframes shimmer {
-    from { background-position: -400px 0; }
-    to { background-position: 400px 0; }
+    from { opacity: 1; }
+    50% { opacity: 0.55; }
+    to { opacity: 1; }
   }
-}
-
-/* Semantic tokens (light) */
-:root {
-  --bg: #f6f7fb;
-  --surface: #ffffff;
-  --surface-2: #f1f3f9;
-  --surface-3: #e8ebf4;
-  --border: #e3e6ef;
-  --border-strong: #cfd4e2;
-  --fg: #0f172a;
-  --fg-muted: #475569;
-  --fg-subtle: #58657a;
-  --ring: #6366f1;
-  color-scheme: light;
-}
-
-/* Semantic tokens (dark) */
-.dark {
-  --bg: #0a0d17;
-  --surface: #111523;
-  --surface-2: #171c2e;
-  --surface-3: #20263c;
-  --border: #252b42;
-  --border-strong: #343c5a;
-  --fg: #eef1f8;
-  --fg-muted: #a8b0c6;
-  --fg-subtle: #8a93ab;
-  --ring: #818cf8;
-  color-scheme: dark;
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-surface-3: var(--surface-3);
-  --color-line: var(--border);
-  --color-line-strong: var(--border-strong);
-  --color-fg: var(--fg);
-  --color-fg-muted: var(--fg-muted);
-  --color-fg-subtle: var(--fg-subtle);
 }
 
 @layer base {
-  html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
   body {
     @apply bg-bg text-fg font-sans;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight;
+    @apply font-display;
+    max-width: none;
   }
-  *:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-    border-radius: 6px;
+  h1 {
+    font-size: inherit;
   }
-  ::selection {
-    background: rgb(99 102 241 / 0.25);
+  /* Pressed: every control answers the press with a 1px nudge */
+  :where(button, [role="menuitem"], summary):active:enabled {
+    transform: translateY(1px);
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    scrollbar-color: var(--color-rule-strong) transparent;
   }
 }
 
 @utility skeleton {
-  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 40%, var(--surface-2) 80%);
-  background-size: 800px 100%;
+  background: var(--color-paper-3);
   animation: var(--animate-shimmer);
 }
 
+/* A panel: clear white over the paper with a lit top edge and a hairline, softly shadowed */
 @utility card {
-  @apply rounded-2xl border border-line bg-surface shadow-soft;
+  background: var(--color-glass);
+  border-radius: var(--radius-card);
+  box-shadow: var(--edge-light), 0 0 0 1px var(--color-rule-2), var(--shadow-soft);
+}
+
+/* The lead object (a solution, a project): a clear plate casting the water-tinted shadow from one sun */
+@utility plate {
+  background: var(--color-glass);
+  border-radius: var(--radius-card);
+  box-shadow: var(--edge-light), var(--shadow-card);
+}
+
+/* Hairlines run horizontal only: a list or table opens on one */
+@utility spec-rule {
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+@utility code {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* The light, as a diagonal wash from sand into aqua, with a soft lift so the panel stands off the page */
+@utility shade-ground {
+  background: var(--ground-shade);
+  box-shadow: var(--edge-light), var(--shadow-panel);
+}
+
+/* The select's chevron, drawn in the text colour so it follows the theme */
+@utility select-chevron {
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+@utility link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-rule-strong);
+  transition: text-decoration-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  &:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
 }
 
 @layer components {
-
-  /* Markdown rendering tuned for solution descriptions */
+  /* Markdown, set as a spec sheet: Syne heads, Onest body, rust only on markers and links */
   .md {
-    --tw-prose-links: var(--color-brand-600);
-    --tw-prose-invert-links: var(--color-brand-300);
+    --tw-prose-body: var(--color-ink-2);
+    --tw-prose-headings: var(--color-ink);
+    --tw-prose-links: var(--color-ink);
+    --tw-prose-bold: var(--color-ink);
+    --tw-prose-bullets: var(--color-accent);
+    --tw-prose-counters: var(--color-muted);
+    --tw-prose-quotes: var(--color-ink);
+    --tw-prose-quote-borders: var(--color-accent);
+    --tw-prose-hr: var(--color-rule);
+    --tw-prose-th-borders: var(--color-rule-strong);
+    --tw-prose-td-borders: var(--color-rule);
+    --tw-prose-code: var(--color-ink);
+    --tw-prose-invert-body: var(--color-ink-2);
+    --tw-prose-invert-headings: var(--color-ink);
+    --tw-prose-invert-links: var(--color-ink);
+    --tw-prose-invert-bold: var(--color-ink);
+    --tw-prose-invert-bullets: var(--color-accent);
+    --tw-prose-invert-quotes: var(--color-ink);
+    --tw-prose-invert-quote-borders: var(--color-accent);
+    --tw-prose-invert-hr: var(--color-rule);
+    --tw-prose-invert-th-borders: var(--color-rule-strong);
+    --tw-prose-invert-td-borders: var(--color-rule);
+    --tw-prose-invert-code: var(--color-ink);
   }
   .md :where(h2) {
-    @apply mt-10 mb-3 text-[1.35rem] font-bold;
+    @apply mt-10 mb-3 font-display text-2xl font-normal;
   }
   .md :where(h3) {
-    @apply mt-7 mb-2 text-lg font-semibold;
+    @apply mt-7 mb-2 font-display text-lg font-medium;
   }
   .md :where(p, li) {
-    @apply leading-7 text-fg-muted;
+    @apply leading-7;
   }
-  .md :where(strong) {
-    @apply text-fg;
+  .md :where(a) {
+    text-decoration-color: var(--color-rule-strong);
+    text-underline-offset: 0.2em;
   }
-  .md :where(ul > li)::marker {
-    color: var(--color-brand-500);
+  .md :where(a):hover {
+    text-decoration-color: var(--color-accent);
   }
   .md :where(table) {
-    @apply block overflow-x-auto rounded-xl border border-line text-sm;
+    @apply block overflow-x-auto text-sm;
   }
-  .md :where(thead) {
-    @apply bg-surface-2;
+  .md :where(th) {
+    @apply font-medium text-fg-subtle;
   }
   .md :where(th, td) {
     @apply px-4 py-2.5;
   }
   .md :where(blockquote) {
-    @apply rounded-r-xl border-l-4 border-brand-500 bg-brand-50/60 py-1 not-italic dark:bg-brand-500/10;
+    @apply border-l-2 py-1 font-normal not-italic;
   }
   .md :where(code):not(:where(pre code)) {
-    @apply rounded-md bg-surface-2 px-1.5 py-0.5 text-[0.85em] font-medium before:content-none after:content-none;
+    @apply rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] font-medium before:content-none after:content-none;
   }
   .md :where(pre) {
-    @apply rounded-xl border border-line bg-slate-950;
+    @apply rounded-xl bg-stage text-on-stage;
   }
   .md :where(img) {
-    @apply rounded-xl border border-line;
+    @apply rounded-xl;
   }
   .md > :first-child {
     @apply mt-0;

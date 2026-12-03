@@ -15,25 +15,13 @@ import type { Asset, AssetKind } from "@/lib/types";
 
 export function Logo({ className, compact }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600">
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="currentColor" aria-hidden>
-          <rect x="4" y="4" width="7" height="7" rx="1.6" />
-          <rect x="13" y="4" width="7" height="7" rx="1.6" opacity=".85" />
-          <rect x="4" y="13" width="7" height="7" rx="1.6" opacity=".85" />
-          <path d="M13 13h7v7.2l-3.5-2.4-3.5 2.4z" opacity=".65" />
-        </svg>
-      </span>
-      {!compact && (
-        <span className="font-display text-[17px] font-extrabold tracking-tight text-fg">
-          Solution<span className="text-brand-600 dark:text-brand-400">Gallery</span>
-        </span>
-      )}
+    <span className={cn("inline-flex items-center gap-2.5 font-display text-[20px] font-normal leading-none tracking-[-0.03em]", className)}>
+      {compact ? <span aria-hidden>SG</span> : "Solution Gallery"}
     </span>
   );
 }
 
-/** `color` only fills the dot. As a text color, most of the colors admins can choose are too pale to read. */
+/** `color` is the project's own colour, shown as a small square key beside its name. As a text colour, most are too pale to read. */
 export function Badge({
   children,
   color,
@@ -46,17 +34,15 @@ export function Badge({
   className?: string;
 }) {
   const tones = {
-    neutral: "bg-surface-2 text-fg-muted border-line",
-    brand: "bg-brand-500/10 text-brand-700 border-brand-500/20 dark:text-brand-300",
-    success: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:text-emerald-300",
-    warning: "bg-amber-500/10 text-amber-800 border-amber-500/25 dark:text-amber-300",
-    danger: "bg-rose-500/10 text-rose-700 border-rose-500/20 dark:text-rose-300",
+    neutral: "bg-surface-3 text-fg-muted",
+    brand: "bg-brand-50 text-brand-700",
+    success: "bg-good-soft text-good",
+    warning: "bg-caution-soft text-caution",
+    danger: "bg-danger-soft text-danger",
   };
   return (
-    <span
-      className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-semibold", tones[color ? "neutral" : tone], className)}
-    >
-      {color && <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />}
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12.5px] font-medium leading-5", tones[color ? "neutral" : tone], className)}>
+      {color && <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />}
       {children}
     </span>
   );
@@ -65,7 +51,7 @@ export function Badge({
 export function Avatar({ name, size = 36, className }: { name: string; size?: number; className?: string }) {
   return (
     <span
-      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-surface-3 font-bold text-fg ring-2 ring-surface", className)}
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-brand-50 font-medium text-brand-700", className)}
       style={{ width: size, height: size, fontSize: size * 0.38 }}
       aria-hidden
     >
@@ -75,7 +61,7 @@ export function Avatar({ name, size = 36, className }: { name: string; size?: nu
 }
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={cn("h-5 w-5 animate-spin text-brand-500", className)} aria-label="Loading" />;
+  return <Loader2 className={cn("h-5 w-5 animate-spin text-fg-subtle", className)} aria-label="Loading" />;
 }
 
 export function PageLoader() {
@@ -104,34 +90,21 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong bg-surface/60 px-6 py-16 text-center", className)}>
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
-        <Icon className="h-6 w-6" />
-      </div>
-      <h3 className="text-lg font-bold">{title}</h3>
-      {description && <p className="mt-1.5 max-w-md text-sm text-fg-muted">{description}</p>}
+    <div className={cn("flex flex-col items-start py-12", className)}>
+      <Icon className="mb-4 h-5 w-5 text-fg-subtle" strokeWidth={1.75} aria-hidden />
+      <h3 className="text-xl">{title}</h3>
+      {description && <p className="mt-2 max-w-md text-[15px] text-fg-muted">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-  eyebrow,
-}: {
-  title: ReactNode;
-  description?: ReactNode;
-  actions?: ReactNode;
-  eyebrow?: ReactNode;
-}) {
+export function PageHeader({ title, description, actions }: { title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 pb-2 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-brand-600 dark:text-brand-400">{eyebrow}</div>}
-        <h1 className="text-2xl font-extrabold text-fg sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-fg-muted">{description}</p>}
+        <h1 className="text-[clamp(1.9rem,1.4rem+1.4vw,2.6rem)] leading-[1.04]">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[15px] text-fg-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -145,21 +118,20 @@ interface Segment<T extends string> {
   count?: number;
 }
 
-const segments = "inline-flex gap-1 rounded-2xl border border-line bg-surface-2 p-1";
+// Pills on a sunk track; the chosen one is pool blue
+const segments = "inline-flex gap-1 rounded-full bg-surface-3 p-1";
 const segment = (active: boolean) =>
   cn(
-    "inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition",
+    "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-[var(--dur-micro)]",
     active ? "bg-surface text-fg shadow-soft" : "text-fg-muted hover:text-fg",
   );
 
 function SegmentContent<T extends string>({ item, active }: { item: Segment<T>; active: boolean }) {
   return (
     <>
-      {item.icon && <item.icon className={cn("h-4 w-4", active && "text-brand-600 dark:text-brand-400")} aria-hidden />}
+      {item.icon && <item.icon className="h-4 w-4" aria-hidden />}
       {item.label}
-      {item.count !== undefined && (
-        <span className={cn("rounded-full px-1.5 text-[11px]", active ? "bg-brand-500/10 text-brand-700 dark:text-brand-300" : "bg-surface-3")}>{item.count}</span>
-      )}
+      {item.count !== undefined && <span className={cn("code rounded-full px-1.5 text-[12px]", active ? "bg-brand-50 text-brand-700" : "text-fg-subtle")}>{item.count}</span>}
     </>
   );
 }
@@ -227,13 +199,13 @@ export function FilterButtons<T extends string>({ label, options, value, onChang
 }
 
 /** Pale in light mode and dark in dark mode, so normal text stays readable on any color. */
-const tint = (color: string) => `color-mix(in oklab, ${color} 22%, var(--surface-2))`;
+const tint = (color: string) => `color-mix(in oklab, ${color} 22%, var(--color-paper-2))`;
 
 /** Stands in for a missing cover. */
 export function CoverPlaceholder({ name, color, className }: { name: string; color: string; className?: string }) {
   return (
     <div
-      className={cn("flex items-center justify-center font-display font-extrabold text-fg", className)}
+      className={cn("flex items-center justify-center font-display text-fg", className)}
       style={{ backgroundColor: tint(color) }}
       aria-hidden
     >
@@ -243,26 +215,24 @@ export function CoverPlaceholder({ name, color, className }: { name: string; col
 }
 
 // ---------------------------------------------------------------------------- assets
-export const KIND_META: Record<AssetKind, { label: string; icon: LucideIcon; color: string }> = {
-  video: { label: "Video", icon: Film, color: "#6366f1" },
-  presentation: { label: "Presentation", icon: Presentation, color: "#f97316" },
-  document: { label: "Document", icon: FileText, color: "#0ea5e9" },
-  image: { label: "Image", icon: FileImage, color: "#10b981" },
-  link: { label: "Link", icon: Link2, color: "#8b5cf6" },
-  other: { label: "File", icon: File, color: "#64748b" },
+export const KIND_META: Record<AssetKind, { label: string; icon: LucideIcon }> = {
+  video: { label: "Video", icon: Film },
+  presentation: { label: "Presentation", icon: Presentation },
+  document: { label: "Document", icon: FileText },
+  image: { label: "Image", icon: FileImage },
+  link: { label: "Link", icon: Link2 },
+  other: { label: "File", icon: File },
 };
 
-/** 16:9 thumbnail with graceful, branded fallback per asset type. */
+/** 16:9 thumbnail; without a picture, the asset's type and file extension stand in on paper. */
 export function AssetThumb({
   asset,
   className,
   showPlay,
-  rounded = "rounded-xl",
 }: {
   asset: Pick<Asset, "kind" | "thumbnail_url" | "file_name" | "title" | "duration_seconds">;
   className?: string;
   showPlay?: boolean;
-  rounded?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const meta = KIND_META[asset.kind] ?? KIND_META.other;
@@ -270,30 +240,30 @@ export function AssetThumb({
   const ext = fileExt(asset.file_name);
   const duration = formatDuration(asset.duration_seconds);
   return (
-    <div className={cn("group/thumb relative aspect-video overflow-hidden bg-surface-3", rounded, className)}>
+    <div className={cn("group/thumb relative aspect-video overflow-hidden bg-surface-3", className)}>
       {asset.thumbnail_url && !failed ? (
         <img
           src={asset.thumbnail_url}
           alt=""
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="h-full w-full object-cover"
         />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-fg" style={{ backgroundColor: tint(meta.color) }}>
-          <Icon className="h-8 w-8" strokeWidth={1.6} aria-hidden />
-          {ext && <span className="text-[11px] font-bold tracking-wider">{ext}</span>}
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-brand-50 text-brand-700">
+          <Icon className="h-7 w-7" strokeWidth={1.5} aria-hidden />
+          {ext && <span className="code text-xs">{ext}</span>}
         </div>
       )}
       {showPlay && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition group-hover:bg-black/25">
-          <span className="flex h-11 w-11 scale-90 items-center justify-center rounded-full bg-white/90 text-slate-900 opacity-0 shadow-lg transition group-hover:scale-100 group-hover:opacity-100">
-            <Play className="ml-0.5 h-5 w-5" fill="currentColor" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-glass text-fg shadow-soft opacity-0 transition-opacity duration-[var(--dur-micro)] group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Play className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden />
           </span>
         </div>
       )}
       {duration && (
-        <span className="absolute bottom-1.5 right-1.5 rounded-md bg-black/75 px-1.5 py-0.5 text-[11px] font-semibold text-white">{duration}</span>
+        <span className="code absolute bottom-1.5 right-1.5 rounded-full bg-stage/80 px-2 py-0.5 text-[11.5px] text-on-stage">{duration}</span>
       )}
     </div>
   );

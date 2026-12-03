@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Check, Plus, Shield, ShieldCheck, Trash2, User as UserIcon } from "lucide-react";
+import { AlertTriangle, Check, Plus, ShieldCheck, Trash2, User as UserIcon } from "lucide-react";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -32,22 +32,20 @@ function GrantCard({
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-line bg-surface-2/40 px-5 py-4">
+      <div className="flex items-center gap-3 border-b border-line bg-surface-2 px-5 py-4">
         {role ? (
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl text-white" style={{ background: role.color }}>
-            <Shield className="h-5 w-5" />
-          </span>
+          <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: role.color }} aria-hidden />
         ) : (
           <Avatar name={user?.full_name ?? grant.principal_name ?? "?"} size={40} />
         )}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 font-bold">
+          <div className="flex items-center gap-2 font-medium">
             {role?.name ?? user?.full_name ?? grant.principal_name}
-            <Badge tone={role ? "brand" : "neutral"}>{role ? `Role · ${role.user_count} member${role.user_count === 1 ? "" : "s"}` : "User"}</Badge>
+            <Badge tone={role ? "brand" : "neutral"}>{role ? `Role, ${role.user_count} member${role.user_count === 1 ? "" : "s"}` : "User"}</Badge>
           </div>
-          <div className="truncate text-xs text-fg-subtle">{user?.email ?? role?.description ?? ""}</div>
+          <div className="truncate text-[13px] text-fg-subtle">{user?.email ?? role?.description ?? ""}</div>
         </div>
-        <Button variant="ghost" size="icon-sm" aria-label="Remove access" className="hover:bg-rose-500/10 hover:text-rose-600" onClick={onRemove}>
+        <Button variant="ghost" size="icon-sm" aria-label="Remove access" className="hover:bg-danger-soft hover:text-danger" onClick={onRemove}>
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
@@ -60,10 +58,10 @@ function GrantCard({
         </div>
         <div>
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold">Visible assets</span>
-            <div className="inline-flex rounded-lg border border-line bg-surface-2 p-0.5 text-xs font-semibold">
+            <span className="text-sm font-medium">Visible assets</span>
+            <div className="inline-flex border border-line bg-surface-2 p-0.5 text-xs font-medium">
               {(["all", "selected"] as const).map((m) => (
-                <button key={m} onClick={() => set("asset_mode", m)} className={cn("rounded-md px-2.5 py-1 transition", grant.asset_mode === m ? "bg-surface shadow-sm" : "text-fg-muted")}>
+                <button key={m} onClick={() => set("asset_mode", m)} className={cn("px-2.5 py-1 transition", grant.asset_mode === m ? "bg-surface" : "text-fg-muted")}>
                   {m === "all" ? "All (incl. future)" : "Hand-pick"}
                 </button>
               ))}
@@ -86,18 +84,18 @@ function GrantCard({
                     onClick={() => toggleAsset(a.id)}
                     aria-pressed={on}
                     className={cn(
-                      "group relative overflow-hidden rounded-xl border-2 text-left transition disabled:cursor-default",
-                      on ? "border-brand-500" : "border-transparent opacity-55 grayscale hover:opacity-80",
+                      "group relative overflow-hidden rounded-2xl border-2 text-left transition-[border-color,opacity] duration-[var(--dur-micro)] disabled:cursor-default",
+                      on ? "border-brand-600" : "border-line opacity-55 grayscale hover:opacity-80",
                     )}
                   >
-                    <AssetThumb asset={a} rounded="rounded-none" />
-                    <div className="truncate bg-surface px-2 py-1.5 text-[11.5px] font-semibold">
+                    <AssetThumb asset={a} />
+                    <div className="truncate bg-surface px-2 py-1.5 text-[12.5px] font-medium">
                       {a.is_featured && "★ "}
                       {a.title}
                     </div>
                     {on && (
-                      <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white shadow">
-                        <Check className="h-3 w-3" />
+                      <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-on-brand">
+                        <Check className="h-3.5 w-3.5" aria-hidden />
                       </span>
                     )}
                   </button>
@@ -177,7 +175,7 @@ export function AccessTab({
   return (
     <div className="space-y-5">
       {solution.status === "draft" && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
+        <div className="flex items-start gap-3 border border-caution/30 bg-caution/10 p-4 text-sm text-caution">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
           <span>
             This solution is a <b>draft</b>. Audiences below will only see it after you publish.
@@ -187,13 +185,11 @@ export function AccessTab({
 
       <div className="card flex flex-col gap-4 p-5 lg:flex-row lg:items-center">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
+          <ShieldCheck className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden />
           <div>
-            <div className="font-bold">Who can see this solution</div>
+            <h2 className="text-lg">Who can see this solution</h2>
             <div className="text-sm text-fg-muted">
-              {grants.length} audience{grants.length === 1 ? "" : "s"} · reaches {reach.size} user{reach.size === 1 ? "" : "s"} (plus all admins)
+              <span className="code">{grants.length}</span> audience{grants.length === 1 ? "" : "s"}, reaching <span className="code">{reach.size}</span> user{reach.size === 1 ? "" : "s"} (plus all admins)
             </div>
           </div>
         </div>
@@ -213,7 +209,7 @@ export function AccessTab({
               <optgroup label="Individual users">
                 {availableUsers.map((u) => (
                   <option key={u.id} value={`u:${u.id}`}>
-                    {u.full_name} — {u.email}
+                    {u.full_name} ({u.email})
                   </option>
                 ))}
               </optgroup>
@@ -242,7 +238,7 @@ export function AccessTab({
       )}
 
       <div className="sticky bottom-4 z-10 flex justify-end">
-        <div className={cn("flex items-center gap-3 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-lift transition", !dirty && "opacity-0 pointer-events-none translate-y-2")}>
+        <div className={cn("flex items-center gap-3 rounded-full bg-surface p-2 pl-5 shadow-lift transition-[opacity,transform] duration-[var(--dur-short)]", !dirty && "pointer-events-none translate-y-2 opacity-0")}>
           <span className="text-sm font-medium text-fg-muted">Unsaved access changes</span>
           <Button variant="ghost" onClick={() => setGrants(solution.grants.map((g) => ({ ...g })))}>
             Reset

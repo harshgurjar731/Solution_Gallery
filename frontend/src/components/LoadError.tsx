@@ -25,13 +25,11 @@ export function useRetry(...queries: Pick<UseQueryResult, "isError" | "refetch">
 /** For content that failed to load. Deliberately unlike EmptyState, which means there is nothing to show. */
 export function LoadError({ title, retrying, onRetry }: { title: string; retrying: boolean; onRetry: () => void }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-16 text-center">
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400">
-        <AlertTriangle className="h-6 w-6" aria-hidden />
-      </div>
+    <div className="card flex flex-col items-start p-8 sm:p-10">
+      <AlertTriangle className="mb-4 h-5 w-5 text-danger" aria-hidden />
       <div role="alert">
-        <h2 className="text-lg font-bold">{title}</h2>
-        <p className="mt-1.5 max-w-md text-sm text-fg-muted">
+        <h2 className="text-xl">{title}</h2>
+        <p className="mt-2 max-w-md text-[15px] text-fg-muted">
           Check your connection and try again. If this keeps happening, contact your administrator.
         </p>
       </div>

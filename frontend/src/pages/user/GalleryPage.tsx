@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Film, Layers, Paperclip, Rocket, Search, SearchX, UserX } from "lucide-react";
+import { Layers, Search, SearchX, UserX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import { LoadError, useRetry } from "@/components/LoadError";
@@ -13,45 +13,43 @@ import { useDocumentTitle } from "@/lib/theme";
 import type { ProjectBrief, SolutionCard } from "@/lib/types";
 import { useViewAs } from "@/lib/viewAs";
 
+/** A sample-drawer plate: the cover edge to edge in an ink frame, the name and counts beneath like a catalogue caption */
 export function SolutionTile({ s, to }: { s: SolutionCard; to: string }) {
   return (
-    <Link to={to} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition hover:border-brand-500">
-      <div className="relative aspect-[16/9] overflow-hidden border-b border-line">
+    <Link
+      to={to}
+      className="plate group flex h-full flex-col overflow-hidden transition-[box-shadow,transform] duration-[var(--dur-short)] hover:-translate-y-[3px] hover:shadow-[var(--edge-light),var(--shadow-card-hover)] focus-visible:shadow-[var(--edge-light),var(--shadow-card-hover)]"
+    >
+      <div className="relative mx-2 mt-2 aspect-[16/10] overflow-hidden rounded-[15px]">
         {s.cover_url ? (
           <img src={s.cover_url} alt="" loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <CoverPlaceholder name={s.name} color={s.project.color} className="h-full w-full text-5xl" />
+          <CoverPlaceholder name={s.name} color={s.project.color} className="h-full w-full text-6xl" />
         )}
         {s.status === "draft" && (
-          <span className="absolute left-3 top-3 rounded-full bg-surface">
+          <span className="absolute left-2.5 top-2.5">
             <Badge tone="warning">Draft</Badge>
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h2 className="line-clamp-2 text-[17px] font-bold text-fg transition group-hover:text-brand-700 dark:group-hover:text-brand-300">{s.name}</h2>
-        <p className="mt-1.5 line-clamp-2 min-h-10 text-sm text-fg-muted">{s.tagline || "Explore this solution's demos and resources."}</p>
-        <div className="mb-4 mt-3 flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <h2 className="line-clamp-2 text-[21px] leading-tight text-fg">{s.name}</h2>
+        <p className="mt-1.5 line-clamp-2 text-sm text-fg-muted">{s.tagline || "Explore this solution’s demos and resources."}</p>
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-4 text-[13px] text-fg-subtle">
           <Badge color={s.project.color}>{s.project.name}</Badge>
           {s.tags.slice(0, 3).map((t) => (
-            <span key={t} className="px-1 text-xs font-medium text-fg-muted">
-              #{t}
-            </span>
+            <span key={t}>#{t}</span>
           ))}
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-xs font-medium text-fg-muted [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5 [&>span]:whitespace-nowrap">
-          <span>
-            <Film className="h-3.5 w-3.5" aria-hidden /> {s.video_count} video{s.video_count === 1 ? "" : "s"}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[13px] text-fg-muted">
+          <span className="code">
+            {s.video_count} video{s.video_count === 1 ? "" : "s"}
           </span>
-          <span>
-            <Paperclip className="h-3.5 w-3.5" aria-hidden /> {s.asset_count} asset{s.asset_count === 1 ? "" : "s"}
+          <span className="code">
+            {s.asset_count} asset{s.asset_count === 1 ? "" : "s"}
           </span>
-          {s.has_try_url && (
-            <span className="text-emerald-700 dark:text-emerald-400">
-              <Rocket className="h-3.5 w-3.5" aria-hidden /> Live demo
-            </span>
-          )}
-          <span className="ml-auto">{timeAgo(s.updated_at)}</span>
+          {s.has_try_url && <span className="font-medium text-good">Live demo</span>}
+          <span className="ml-auto text-fg-subtle">{timeAgo(s.updated_at)}</span>
         </div>
       </div>
     </Link>
@@ -110,11 +108,11 @@ export default function GalleryPage() {
 
   return (
     <div className="animate-fade-in">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="shade-ground mb-7 flex flex-col gap-5 rounded-[22px] px-6 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-12 sm:py-14">
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-[28px]">Solutions</h1>
+          <h1 className="text-[clamp(2.6rem,1.8rem+2.8vw,4.4rem)] leading-none">Solutions</h1>
           {/* Invisible, not removed, until the count is known: "0 solutions" would be wrong, and removing it would shift the page */}
-          <p className={cn("mt-1 text-sm text-fg-muted", (failed || !solutions.data) && "invisible")}>
+          <p className={cn("mt-3 text-[15px] text-fg-muted", (failed || !solutions.data) && "invisible")}>
             {total} solution{total === 1 ? "" : "s"} ready to present
           </p>
         </div>
@@ -136,7 +134,8 @@ export default function GalleryPage() {
 
       {/* Filters */}
       {(projects.data?.length ?? 0) > 1 && (
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by project">
+        <div className="mb-10 flex overflow-x-auto p-1" role="group" aria-label="Filter by project">
+          <div className="flex gap-2">
           {[{ slug: "", name: "All projects", color: "" }, ...(projects.data ?? [])].map((p) => {
             const active = project === p.slug;
             return (
@@ -145,27 +144,28 @@ export default function GalleryPage() {
                 onClick={() => set("project", p.slug)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition",
-                  active ? "border-transparent bg-fg text-bg" : "border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg",
+                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-[background-color,color,box-shadow] duration-[var(--dur-micro)]",
+                  active ? "bg-brand-600 text-on-brand" : "bg-glass text-fg shadow-[var(--edge-light),0_0_0_1px_var(--color-rule)] hover:shadow-[var(--edge-light),0_0_0_1px_var(--color-shade)]",
                 )}
               >
-                {p.color && <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />}
+                {p.color && <span className="h-2 w-2 rounded-full" style={{ background: p.color }} aria-hidden />}
                 {p.name}
               </button>
             );
           })}
+          </div>
         </div>
       )}
 
       {rejected ? (
-        <EmptyState icon={UserX} title="We can't show this view" description={solutions.error?.message} action={<ButtonLink to="/">Exit to admin view</ButtonLink>} />
+        <EmptyState icon={UserX} title="We can’t show this view" description={solutions.error?.message} action={<ButtonLink to="/">Exit to admin view</ButtonLink>} />
       ) : failed ? (
-        <LoadError title="We couldn't load your solutions" retrying={retrying} onRetry={retry} />
+        <LoadError title="We couldn’t load your solutions" retrying={retrying} onRetry={retry} />
       ) : solutions.isLoading ? (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-x-7 gap-y-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="overflow-hidden rounded-2xl border border-line bg-surface">
-              <Skeleton className="aspect-video rounded-none" />
+            <div key={i} className="plate overflow-hidden p-2">
+              <Skeleton className="aspect-[16/10] rounded-[15px]" />
               <div className="space-y-3 p-5">
                 <Skeleton className="h-5 w-2/3" />
                 <Skeleton className="h-4 w-full" />
@@ -177,7 +177,7 @@ export default function GalleryPage() {
       ) : total === 0 && viewAs.value !== null ? (
         <EmptyState
           icon={Layers}
-          title="This audience can't see any solutions"
+          title="This audience can’t see any solutions"
           description="In the admin console, select solutions and choose Give access. Solutions also need to be published."
           action={<ButtonLink to="/admin/solutions">Go to solutions</ButtonLink>}
         />
@@ -197,7 +197,7 @@ export default function GalleryPage() {
       ) : filtered.length === 0 ? (
         <EmptyState icon={SearchX} title="No matches" description="Try a different search term or clear the filters." />
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid gap-x-7 gap-y-8 pb-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((s) => (
             <SolutionTile key={s.id} s={s} to={viewAs.link(`/solutions/${s.id}`)} />
           ))}

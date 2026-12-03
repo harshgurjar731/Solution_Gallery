@@ -129,7 +129,7 @@ function EditAssetModal({ asset, onClose, onDone }: { asset: Asset; onClose: () 
       <div className="grid gap-5 sm:grid-cols-[220px_1fr]">
         <div>
           <AssetThumb asset={{ ...asset, kind, thumbnail_url: preview }} />
-          <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong py-2 text-xs font-semibold text-fg-muted transition hover:border-brand-400 hover:text-brand-600">
+          <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 border border-dashed border-line-strong py-2 text-xs font-medium text-fg-muted transition hover:border-brand-400 hover:text-brand-600">
             <ImagePlus className="h-4 w-4" /> Replace thumbnail
             <input type="file" accept="image/*" className="hidden" onChange={(e) => setThumb(e.target.files?.[0] ?? null)} />
           </label>
@@ -289,7 +289,7 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
       <Button variant="ghost" size="icon-sm" aria-label={`Edit ${a.title}`} onClick={() => setEditing(a)}>
         <Pencil className="h-4 w-4" />
       </Button>
-      <Button variant="ghost" size="icon-sm" aria-label={`Delete ${a.title}`} className="hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDeleting(a)}>
+      <Button variant="ghost" size="icon-sm" aria-label={`Delete ${a.title}`} className="hover:bg-danger/10 hover:text-danger" onClick={() => setDeleting(a)}>
         <Trash2 className="h-4 w-4" />
       </Button>
     </div>
@@ -306,19 +306,17 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
         className={cn(
-          "relative overflow-hidden rounded-3xl border-2 border-dashed p-8 text-center transition",
-          drag ? "border-brand-500 bg-brand-500/5" : "border-line-strong bg-surface hover:border-brand-400",
+          "relative overflow-hidden rounded-[22px] border-2 border-dashed p-8 transition-colors duration-[var(--dur-micro)]",
+          drag ? "border-brand-600 bg-brand-50" : "shade-ground border-line-strong",
         )}
       >
-        <div className="mx-auto flex max-w-lg flex-col items-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400">
-            <UploadCloud className="h-6 w-6" />
-          </div>
-          <h3 className="text-lg font-bold">Drop demo videos, decks and documents here</h3>
-          <p className="mt-1 text-sm text-fg-muted">
+        <div className="flex max-w-xl flex-col items-start">
+          <UploadCloud className="mb-4 h-6 w-6" strokeWidth={1.5} aria-hidden />
+          <h3 className="text-xl">Drop demo videos, decks and documents here</h3>
+          <p className="mt-2 text-sm text-fg-muted">
             Videos, decks, PDFs, documents, images and more{maxSize && `, up to ${maxSize} per file`}. Thumbnails are created automatically.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             <Button icon={<UploadCloud className="h-4 w-4" />} onClick={() => inputRef.current?.click()}>
               Browse files
             </Button>
@@ -340,28 +338,29 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
       </div>
 
       {queue.length > 0 && (
-        <ul className="card divide-y divide-line" aria-live="polite">
+        <ul className="spec-rule divide-y divide-line border-b border-line" aria-live="polite">
           {queue.map((i) => (
-            <li key={i.key} className="flex items-center gap-4 px-5 py-3">
+            <li key={i.key} className="flex items-center gap-4 py-3">
               {i.status === "done" ? (
-                <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                <CheckCircle2 className="h-5 w-5 text-good" />
               ) : i.status === "error" || i.status === "cancelled" ? (
-                <AlertCircle className={cn("h-5 w-5", i.status === "error" ? "text-rose-500" : "text-fg-subtle")} />
+                <AlertCircle className={cn("h-5 w-5", i.status === "error" ? "text-danger" : "text-fg-subtle")} />
               ) : (
-                <Loader2 className="h-5 w-5 animate-spin text-brand-500" />
+                <Loader2 className="h-5 w-5 animate-spin text-fg-subtle" />
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="truncate font-semibold">{i.file.name}</span>
-                  <span className="shrink-0 text-xs text-fg-subtle">
-                    {STATUS_LABEL[i.status](i.progress)} · {formatBytes(i.file.size)}
+                  <span className="truncate font-medium">{i.file.name}</span>
+                  <span className="flex shrink-0 gap-3 text-[13px] text-fg-subtle">
+                    <span>{STATUS_LABEL[i.status](i.progress)}</span>
+                    <span className="code">{formatBytes(i.file.size)}</span>
                   </span>
                 </div>
                 {i.status === "error" || i.status === "cancelled" ? (
-                  <div className={cn("text-xs", i.status === "error" ? "text-rose-600" : "text-fg-subtle")}>{i.error}</div>
+                  <div className={cn("text-[13px]", i.status === "error" ? "text-danger" : "text-fg-subtle")}>{i.error}</div>
                 ) : (
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                    <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${i.progress}%` }} />
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
+                    <div className="h-full origin-left rounded-full bg-brand-600 transition-transform duration-[var(--dur-short)]" style={{ transform: `scaleX(${i.progress / 100})` }} />
                   </div>
                 )}
               </div>
@@ -380,13 +379,12 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
       )}
 
       {/* Videos */}
-      <section className="card p-5">
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <Film className="h-5 w-5 text-brand-500" />
-          <h2 className="font-bold">Demo videos</h2>
-          <Badge>{videos.length}</Badge>
+      <section className="spec-rule pt-4">
+        <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="text-xl">Demo videos</h2>
+          <span className="code text-sm text-fg-subtle">{videos.length}</span>
           <p className="w-full text-sm text-fg-muted sm:ml-auto sm:w-auto">
-            <Star className="mr-1 inline h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <Star className="mr-1 inline h-3.5 w-3.5 fill-caution text-caution" />
             The main video plays centre-stage; the rest appear under “More demo videos”.
           </p>
         </div>
@@ -395,11 +393,11 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
         ) : (
           <ul className="space-y-2">
             {videos.map((v, i) => (
-              <li key={v.id} className={cn("flex items-center gap-4 rounded-2xl border p-2.5 pr-3 transition", v.is_featured ? "border-amber-400/50 bg-amber-400/5" : "border-line hover:bg-surface-2/50")}>
-                <AssetThumb asset={v} className="w-36 shrink-0 sm:w-44" rounded="rounded-xl" />
+              <li key={v.id} className={cn("flex items-center gap-4 rounded-2xl border p-2.5 pr-3 transition-colors duration-[var(--dur-micro)]", v.is_featured ? "border-brand-600 bg-brand-50" : "border-line hover:bg-surface-2")}>
+                <AssetThumb asset={v} className="w-36 shrink-0 rounded-xl sm:w-44" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate font-semibold">{v.title}</span>
+                    <span className="truncate font-medium">{v.title}</span>
                     {v.is_featured && (
                       <Badge tone="warning">
                         <Star className="h-3 w-3 fill-current" /> Main video
@@ -407,9 +405,18 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
                     )}
                     {v.external_url && <Badge>Embedded</Badge>}
                   </div>
-                  <div className="mt-1 text-xs text-fg-subtle">{v.file_name ? `${v.file_name} · ${formatBytes(v.size_bytes)}` : v.external_url}</div>
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-fg-subtle">
+                    {v.file_name ? (
+                      <>
+                        <span className="truncate">{v.file_name}</span>
+                        <span className="code">{formatBytes(v.size_bytes)}</span>
+                      </>
+                    ) : (
+                      <span className="truncate">{v.external_url}</span>
+                    )}
+                  </div>
                   {!v.is_featured && (
-                    <button onClick={() => feature(v)} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline dark:text-brand-400">
+                    <button onClick={() => feature(v)} className="link mt-2 inline-flex items-center gap-1 text-[13px] font-medium">
                       <Star className="h-3.5 w-3.5" /> Set as main video
                     </button>
                   )}
@@ -422,24 +429,23 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
       </section>
 
       {/* Other assets */}
-      <section className="card p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <Paperclip className="h-5 w-5 text-brand-500" />
-          <h2 className="font-bold">Presentations, documents & other assets</h2>
-          <Badge>{others.length}</Badge>
+      <section className="spec-rule pt-4">
+        <div className="mb-4 flex items-baseline gap-3">
+          <h2 className="text-xl">Presentations, documents & other assets</h2>
+          <span className="code text-sm text-fg-subtle">{others.length}</span>
         </div>
         {others.length === 0 ? (
           <EmptyState icon={Paperclip} title="No other assets" description="Upload pitch decks, PDFs, architecture diagrams…" className="py-10" />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {others.map((a, i) => (
-              <div key={a.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
-                <AssetThumb asset={a} rounded="rounded-none" />
+              <div key={a.id} className="overflow-hidden rounded-2xl bg-glass p-1.5 shadow-[var(--edge-light),0_0_0_1px_var(--color-rule-2),var(--shadow-soft)]">
+                <AssetThumb asset={a} className="rounded-xl" />
                 <div className="p-3">
-                  <div className="truncate text-sm font-semibold">{a.title}</div>
-                  <div className="mt-0.5 text-xs text-fg-subtle">
+                  <div className="truncate text-sm font-medium">{a.title}</div>
+                  <div className="mt-0.5 flex gap-3 text-[13px] text-fg-subtle">
                     {KIND_META[a.kind].label}
-                    {a.size_bytes > 0 && ` · ${formatBytes(a.size_bytes)}`}
+                    {a.size_bytes > 0 && <span className="code ml-auto">{formatBytes(a.size_bytes)}</span>}
                   </div>
                   <div className="mt-2 flex justify-end border-t border-line pt-2">
                     <RowActions a={a} list={others} i={i} />
@@ -452,7 +458,7 @@ export function AssetsTab({ solution, onChange }: { solution: SolutionAdmin; onC
       </section>
 
       <details className="card px-5 py-4 text-sm text-fg-muted">
-        <summary className="cursor-pointer font-semibold text-fg">Storage details</summary>
+        <summary className="cursor-pointer font-medium text-fg">Storage details</summary>
         <dl className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
           {storageInfo.data && (
             <>

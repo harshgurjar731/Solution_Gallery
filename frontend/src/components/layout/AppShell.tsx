@@ -15,12 +15,12 @@ export function AppShell() {
   const showViewAs = user?.is_admin && pathname !== "/account";
   return (
     // --header-h is how much of the screen the sticky header covers, including the bar while viewing as someone
-    <div className="min-h-screen bg-bg" style={{ "--header-h": showViewAs && viewAs.value !== null ? "120px" : "64px" } as CSSProperties}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
+    <div className="min-h-screen bg-bg" style={{ "--header-h": showViewAs && viewAs.value !== null ? "136px" : "80px" } as CSSProperties}>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:shadow-lift">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center gap-3 rounded-full bg-glass px-4 shadow-[var(--edge-light),var(--shadow-float)] sm:px-6">
           <Link to={viewAs.link("/")} aria-label="Solution Gallery home">
             <Logo />
           </Link>
@@ -38,7 +38,7 @@ export function AppShell() {
         </div>
       </header>
       {showViewAs && <ViewAsBar />}
-      <main id="main" className="mx-auto max-w-[1600px] px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+      <main id="main" className="mx-auto max-w-[1360px] px-4 pb-24 pt-8 sm:px-6 lg:px-10">
         <Outlet />
       </main>
     </div>

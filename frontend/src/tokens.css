@@ -1,0 +1,60 @@
+:root {
+  /* Colourway: Harbour navy (chosen from seven): cool white, deep navy controls, a steel-blue wash */
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(98.4% 0.004 240); --color-paper-2: oklch(96.4% 0.006 240); --color-paper-3: oklch(93.4% 0.009 240);
+  --color-ink: oklch(21% 0.04 258); --color-ink-2: oklch(34% 0.04 256); --color-muted: oklch(49% 0.03 252);
+  --color-rule: oklch(89.5% 0.01 245); --color-rule-2: oklch(93% 0.008 245);
+  --color-accent: oklch(36% 0.1 258); --color-accent-hi: oklch(30% 0.1 260); --color-accent-ink: oklch(99% 0.003 240); --color-accent-soft: oklch(93.5% 0.025 250); --color-focus: oklch(48% 0.13 255);
+  --color-shade: oklch(87% 0.04 240); --color-shade-2: oklch(76% 0.06 245); --color-light: oklch(99.6% 0.003 240);
+  --spec-1: oklch(78% 0.15 32); --spec-2: oklch(90% 0.15 105); --spec-3: oklch(82% 0.13 175); --spec-4: oklch(66% 0.15 270);
+  --color-slot: oklch(86% 0.05 212);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.9), inset 0 0 0 1px oklch(100% 0 0 / 0.55);
+  --shadow-card: 18px 28px 48px -26px oklch(40% 0.07 252 / 0.36), 2px 3px 6px -2px oklch(30% 0.05 255 / 0.12);
+  --shadow-cast: 28px 40px 70px -30px oklch(42% 0.08 250 / 0.42);
+  --font-display: "Funnel Display Variable", "Funnel Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Funnel Sans Variable", "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 22px; --radius-inner: 12px; --radius-pill: 999px; --rule-hair: 1px;
+  --tracking-display: -0.032em; --display-weight: 400;
+  --font-outlier: var(--font-body);
+  --color-plate: oklch(99.6% 0.003 240); --color-glass: oklch(99.6% 0.003 240 / 0.9);
+  --color-rule-strong: oklch(80% 0.018 248);
+  --color-error: oklch(52% 0.17 27); --color-error-soft: oklch(95% 0.03 27);
+  --color-success: oklch(48% 0.1 165); --color-success-soft: oklch(95% 0.03 165);
+  --color-warning: oklch(52% 0.11 70); --color-warning-soft: oklch(95% 0.045 85);
+  --color-scrim: oklch(22% 0.04 258 / 0.4); --color-media: oklch(18% 0.035 258); --color-on-media: oklch(99% 0.003 240);
+  --shadow-soft: 0 1px 2px oklch(30% 0.05 255 / 0.08), 0 8px 20px -12px oklch(40% 0.07 252 / 0.3);
+  --shadow-card-hover: 22px 34px 56px -26px oklch(40% 0.07 252 / 0.46), 2px 3px 6px -2px oklch(30% 0.05 255 / 0.14);
+  --shadow-overlay: 0 30px 70px -24px oklch(28% 0.06 255 / 0.42), 0 2px 8px -2px oklch(30% 0.05 255 / 0.16);
+  --ground-shade: linear-gradient(120deg, var(--color-paper-2) 0%, var(--color-paper-2) 30%, var(--color-shade) 100%);
+  --shadow-panel: 0 1px 2px oklch(30% 0.05 255 / 0.08), 0 10px 24px -14px oklch(40% 0.07 252 / 0.35);
+  --shadow-float: 0 10px 30px -18px oklch(40% 0.07 252 / 0.45);
+}
+
+/* Dark mode: Refract has no dark colourway, so this is the pool at night, derived from its palette: deep water ground, pale ink, the accent lifted */
+.dark {
+  color-scheme: dark;
+  --color-paper: oklch(18% 0.028 258); --color-paper-2: oklch(21.5% 0.03 258); --color-paper-3: oklch(26% 0.032 258);
+  --color-plate: oklch(23% 0.03 258); --color-glass: oklch(24% 0.031 258 / 0.92);
+  --color-ink: oklch(96% 0.006 240); --color-ink-2: oklch(86% 0.015 245); --color-muted: oklch(73% 0.022 248);
+  --color-rule: oklch(31% 0.03 256); --color-rule-2: oklch(27% 0.03 256); --color-rule-strong: oklch(42% 0.035 254);
+  --color-accent: oklch(76% 0.09 250); --color-accent-hi: oklch(82% 0.08 248); --color-accent-ink: oklch(18% 0.04 258); --color-accent-soft: oklch(30% 0.05 255); --color-focus: oklch(80% 0.1 248);
+  --color-shade: oklch(33% 0.05 250);
+  --color-error: oklch(72% 0.14 27); --color-error-soft: oklch(28% 0.06 27);
+  --color-success: oklch(76% 0.12 165); --color-success-soft: oklch(27% 0.045 165);
+  --color-warning: oklch(82% 0.11 80); --color-warning-soft: oklch(29% 0.05 80);
+  --color-scrim: oklch(8% 0.02 258 / 0.65);
+  --edge-light: inset 0 1px 0 oklch(100% 0 0 / 0.07), inset 0 0 0 1px oklch(100% 0 0 / 0.05);
+  --shadow-card: 18px 28px 48px -26px oklch(5% 0.02 240 / 0.7), 2px 3px 6px -2px oklch(5% 0.02 240 / 0.4);
+  --shadow-card-hover: 22px 34px 56px -26px oklch(5% 0.02 240 / 0.8), 2px 3px 6px -2px oklch(5% 0.02 240 / 0.45);
+  --shadow-soft: 0 1px 2px oklch(5% 0.02 240 / 0.4);
+  --shadow-overlay: 0 30px 70px -24px oklch(3% 0.02 240 / 0.8);
+  --shadow-float: 0 10px 30px -18px oklch(3% 0.02 240 / 0.8);
+  --shadow-panel: 0 1px 2px oklch(5% 0.02 240 / 0.4), 0 10px 24px -14px oklch(3% 0.02 240 / 0.75);
+}

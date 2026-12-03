@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Shield, Trash2, Users } from "lucide-react";
+import { Pencil, Plus, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -66,9 +66,9 @@ export default function RolesPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        eyebrow="Access"
+       
         title="Roles & audiences"
-        description="Group users into audiences — Sales, Partners, a specific customer — and tailor what each one sees."
+        description="Group users into audiences (Sales, Partners, a specific customer) and tailor what each one sees."
         actions={
           <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing(null)}>
             New role
@@ -76,9 +76,9 @@ export default function RolesPage() {
         }
       />
       {isLoading ? (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-40 rounded-3xl" />
+            <Skeleton key={i} className="h-40" />
           ))}
         </div>
       ) : !data?.length ? (
@@ -93,24 +93,22 @@ export default function RolesPage() {
           }
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {data.map((r) => (
-            <div key={r.id} className="card group p-5 transition hover:shadow-lift">
+            <div key={r.id} className="card group p-6">
               <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl text-white" style={{ background: r.color }}>
-                  <Shield className="h-5 w-5" />
-                </span>
+                <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full" style={{ background: r.color }} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold">{r.name}</div>
-                  <div className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-fg-subtle">
-                    <Users className="h-3.5 w-3.5" /> {r.user_count} member{r.user_count === 1 ? "" : "s"}
+                  <div className="font-display text-lg leading-tight">{r.name}</div>
+                  <div className="mt-1 text-[13px] text-fg-subtle">
+                    <span className="code text-fg">{r.user_count}</span> member{r.user_count === 1 ? "" : "s"}
                   </div>
                 </div>
-                <div className="flex gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                <div className="flex gap-1 opacity-100 transition-opacity duration-[var(--dur-micro)] sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   <Button variant="ghost" size="icon-sm" aria-label={`Edit ${r.name}`} onClick={() => setEditing(r)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${r.name}`} className="hover:bg-rose-500/10 hover:text-rose-600" onClick={() => setDeleting(r)}>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Delete ${r.name}`} className="hover:bg-danger-soft hover:text-danger" onClick={() => setDeleting(r)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>

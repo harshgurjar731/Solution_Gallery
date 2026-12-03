@@ -24,7 +24,7 @@ export function PageError() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg p-6">
       <div className="w-full max-w-xl">
-        <LoadError title="We couldn't load this page" retrying={retrying} onRetry={retry} />
+        <LoadError title="We couldn’t load this page" retrying={retrying} onRetry={retry} />
       </div>
     </main>
   );

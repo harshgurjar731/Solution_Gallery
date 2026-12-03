@@ -78,16 +78,14 @@ function Segmented<T extends string>({ value, onChange, options }: { value: T; o
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              "flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition",
-              on ? "border-brand-500 bg-brand-500/5" : "border-line bg-surface hover:border-line-strong",
+              "flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors duration-[var(--dur-micro)]",
+              on ? "border-brand-600 bg-brand-50" : "border-line bg-surface hover:border-line-strong",
             )}
           >
-            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", on ? "bg-brand-600 text-white" : "bg-surface-2 text-fg-muted")}>
-              <o.icon className="h-5 w-5" />
-            </span>
+            <o.icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden />
             <span>
-              <span className="block text-sm font-bold">{o.label}</span>
-              {o.hint && <span className="mt-0.5 block text-xs text-fg-subtle">{o.hint}</span>}
+              <span className="block text-sm font-medium">{o.label}</span>
+              {o.hint && <span className={cn("mt-0.5 block text-[13px]", "text-fg-subtle")}>{o.hint}</span>}
             </span>
           </button>
         );
@@ -97,9 +95,9 @@ function Segmented<T extends string>({ value, onChange, options }: { value: T; o
 }
 
 function StepIcon({ status }: { status: TestStep["status"] }) {
-  if (status === "ok") return <CheckCircle2 className="h-5 w-5 text-emerald-500" />;
-  if (status === "error") return <XCircle className="h-5 w-5 text-rose-500" />;
-  if (status === "warning") return <AlertTriangle className="h-5 w-5 text-amber-500" />;
+  if (status === "ok") return <CheckCircle2 className="h-5 w-5 text-good" />;
+  if (status === "error") return <XCircle className="h-5 w-5 text-danger" />;
+  if (status === "warning") return <AlertTriangle className="h-5 w-5 text-caution" />;
   return <MinusCircle className="h-5 w-5 text-fg-subtle" />;
 }
 
@@ -114,9 +112,9 @@ function OriginsInput({ value, onChange }: { value: string[]; onChange: (v: stri
     <div className="space-y-2">
       <div className="flex flex-wrap gap-1.5">
         {value.map((o) => (
-          <span key={o} className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface-2 py-1 pl-2.5 pr-1 font-mono text-xs">
+          <span key={o} className="inline-flex items-center gap-1 border border-line bg-surface-2 py-1 pl-2.5 pr-1 font-mono text-xs">
             {o}
-            <button type="button" className="rounded p-0.5 hover:bg-surface-3" aria-label={`Remove ${o}`} onClick={() => onChange(value.filter((x) => x !== o))}>
+            <button type="button" className="p-0.5 hover:bg-surface-3" aria-label={`Remove ${o}`} onClick={() => onChange(value.filter((x) => x !== o))}>
               <X className="h-3 w-3" />
             </button>
           </span>
@@ -257,36 +255,36 @@ export default function SettingsPage() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader eyebrow="Platform settings" title="Storage connection" description="Connect the Azure Blob Storage account where every demo video, deck and document is stored. Changes apply to all app instances within seconds." />
+      <PageHeader title="Storage connection" description="Connect the Azure Blob Storage account where every demo video, deck and document is stored. Changes apply to all app instances within seconds." />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         {/* ---------------- Form ---------------- */}
         <div className="space-y-6">
           {s.secret_error && (
-            <div className="flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-200">
+            <div className="flex items-start gap-3 border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
               <span>
-                <b>The saved credentials can't be decrypted</b> (the server's SECRET_KEY changed). Re-enter the connection string and save. Until then the environment
+                <b>The saved credentials can’t be decrypted</b> (the server’s SECRET_KEY changed). Re-enter the connection string and save. Until then the environment
                 configuration is used.
               </span>
             </div>
           )}
 
           <section className="card space-y-5 p-6">
-            <h2 className="font-bold">Provider</h2>
+            <h2 className="text-lg">Provider</h2>
             <Segmented
               value={form.backend}
               onChange={(v) => set("backend", v)}
               options={[
                 { value: "azure", label: "Azure Blob Storage", icon: Cloud, hint: "Recommended for production. Direct browser uploads, SAS-secured streaming." },
-                { value: "local", label: "Local disk", icon: HardDrive, hint: "Development only - files stay on this server's disk." },
+                { value: "local", label: "Local disk", icon: HardDrive, hint: "Development only - files stay on this server’s disk." },
               ]}
             />
           </section>
 
           {isAzure ? (
             <section className="card space-y-5 p-6">
-              <h2 className="font-bold">Authentication</h2>
+              <h2 className="text-lg">Authentication</h2>
               <Segmented
                 value={form.auth_mode}
                 onChange={(v) => set("auth_mode", v)}
@@ -321,22 +319,22 @@ export default function SettingsPage() {
                   <Field label="Blob service URL" htmlFor="au" required>
                     <Input id="au" value={form.account_url} onChange={(e) => set("account_url", e.target.value)} placeholder="https://mystorage.blob.core.windows.net" className="font-mono text-[13px]" />
                   </Field>
-                  <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2/60 p-4 text-xs text-fg-muted">
+                  <div className="flex items-start gap-3 border border-line bg-surface-2/60 p-4 text-xs text-fg-muted">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
                     <span>
-                      Assign the app's managed identity the <b>Storage Blob Data Contributor</b> and <b>Storage Blob Delegator</b> roles on the storage account. CORS must then be
+                      Assign the app’s managed identity the <b>Storage Blob Data Contributor</b> and <b>Storage Blob Delegator</b> roles on the storage account. CORS must then be
                       configured in the Azure portal (or here, if the identity has Storage Account Contributor).
                     </span>
                   </div>
                 </>
               )}
-              <Field label="Container" htmlFor="ct" hint="Created automatically if it doesn't exist. Lowercase letters, numbers and hyphens.">
+              <Field label="Container" htmlFor="ct" hint="Created automatically if it doesn’t exist. Lowercase letters, numbers and hyphens.">
                 <Input id="ct" value={form.container} onChange={(e) => set("container", e.target.value.toLowerCase())} className="font-mono text-[13px]" />
               </Field>
             </section>
           ) : (
             <section className="card flex items-start gap-3 p-6 text-sm text-fg-muted">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-caution" />
               <span>
                 Local disk storage keeps files inside the server/container. They are lost when a container is recreated unless a volume is mounted. Use Azure Blob Storage for
                 production.
@@ -347,8 +345,8 @@ export default function SettingsPage() {
           {isAzure && (
             <section className="card space-y-4 p-6">
               <div>
-                <h2 className="font-bold">Browser access (CORS)</h2>
-                <p className="mt-1 text-sm text-fg-muted">Assets are uploaded straight from the admin's browser to Blob Storage, so the storage account must accept requests from this site's address.</p>
+                <h2 className="text-lg">Browser access (CORS)</h2>
+                <p className="mt-1 text-sm text-fg-muted">Assets are uploaded straight from the admin’s browser to Blob Storage, so the storage account must accept requests from this site’s address.</p>
               </div>
               <OriginsInput value={form.cors_origins} onChange={(v) => set("cors_origins", v)} />
               <Checkbox checked={form.apply_cors} onChange={(v) => set("apply_cors", v)} label="Configure these CORS rules on the storage account automatically" />
@@ -356,7 +354,7 @@ export default function SettingsPage() {
           )}
 
           <section className="card overflow-hidden">
-            <button className="flex w-full items-center justify-between px-6 py-4 text-left font-bold" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced}>
+            <button className="flex w-full items-center justify-between px-6 py-4 text-left font-display text-lg" onClick={() => setAdvanced((a) => !a)} aria-expanded={advanced}>
               Advanced
               <ChevronDown className={cn("h-4 w-4 transition", advanced && "rotate-180")} />
             </button>
@@ -379,14 +377,14 @@ export default function SettingsPage() {
 
           {steps && (
             <section className="card animate-slide-up p-6" aria-live="polite">
-              <h2 className="mb-4 font-bold">Connection test</h2>
+              <h2 className="mb-4 text-lg">Connection test</h2>
               <ol className="space-y-3">
                 {steps.map((st) => (
                   <li key={st.name} className="flex items-start gap-3">
                     <StepIcon status={st.status} />
                     <div className="min-w-0 text-sm">
-                      <div className="font-semibold">{st.name}</div>
-                      {st.detail && <div className={cn("break-words text-fg-muted", st.status === "error" && "text-rose-600 dark:text-rose-300")}>{st.detail}</div>}
+                      <div className="font-medium">{st.name}</div>
+                      {st.detail && <div className={cn("break-words text-fg-muted", st.status === "error" && "text-danger")}>{st.detail}</div>}
                     </div>
                   </li>
                 ))}
@@ -394,7 +392,7 @@ export default function SettingsPage() {
             </section>
           )}
 
-          <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 rounded-2xl border border-line bg-surface p-3 shadow-lift">
+          <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 border border-line bg-surface p-3 shadow-lift">
             {s.source === "ui" && (
               <Button variant="ghost" icon={<RotateCcw className="h-4 w-4" />} className="mr-auto" onClick={() => setConfirmReset(true)}>
                 Use environment defaults
@@ -411,27 +409,22 @@ export default function SettingsPage() {
 
         {/* ---------------- Status ---------------- */}
         <aside className="space-y-6 xl:sticky xl:top-24 xl:self-start">
-          <section className="card overflow-hidden">
-            <div className={cn("p-6 text-white", statusTone === "success" ? "bg-gradient-to-br from-emerald-500 to-teal-600" : statusTone === "warning" ? "bg-gradient-to-br from-amber-500 to-orange-600" : "bg-gradient-to-br from-rose-500 to-red-600")}>
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
-                  {s.backend === "azure" ? <Cloud className="h-5 w-5" /> : <HardDrive className="h-5 w-5" />}
-                </span>
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-white/80">Active storage</div>
-                  <div className="text-lg font-bold">{s.backend === "azure" ? "Azure Blob Storage" : "Local disk"}</div>
-                </div>
+          <section className="plate overflow-hidden">
+            <div className="shade-ground flex items-start gap-3 p-6">
+              {s.backend === "azure" ? <Cloud className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden /> : <HardDrive className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden />}
+              <div className="min-w-0 flex-1">
+                <div className="text-[13px] font-medium text-fg-subtle">Active storage</div>
+                <div className="font-display text-2xl">{s.backend === "azure" ? "Azure Blob Storage" : "Local disk"}</div>
               </div>
-              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">
-                <span className={cn("h-2 w-2 rounded-full", s.healthy ? "bg-white" : "animate-pulse bg-white")} />
+              <Badge tone={statusTone}>
                 {s.healthy ? "Connected" : "Unreachable"}
-              </div>
+              </Badge>
             </div>
             <div className="divide-y divide-line px-6 py-2">
               <Row label="Configured in">
                 <Badge tone={s.source === "ui" ? "brand" : "neutral"}>{s.source === "ui" ? "Admin console" : "Environment variables"}</Badge>
               </Row>
-              {s.backend === "azure" && <Row label="Account">{s.account_name ?? "—"}</Row>}
+              {s.backend === "azure" && <Row label="Account">{s.account_name ?? "Not set"}</Row>}
               {s.backend === "azure" && <Row label="Auth">{s.auth_mode === "connection_string" ? "Account key" : "Managed identity"}</Row>}
               <Row label="Container">
                 <code className="text-xs">{s.container}</code>
@@ -443,21 +436,21 @@ export default function SettingsPage() {
                   </code>
                 </Row>
               )}
-              <Row label="CORS origins">{s.cors_origins.length ? s.cors_origins.length : "—"}</Row>
+              <Row label="CORS origins">{s.cors_origins.length ? <span className="code">{s.cors_origins.length}</span> : "None"}</Row>
               {s.updated_at && (
                 <Row label="Last changed">
                   {timeAgo(s.updated_at)}
-                  {s.updated_by && <span className="text-fg-subtle"> · {s.updated_by}</span>}
+                  {s.updated_by && <span className="text-fg-subtle">, by {s.updated_by}</span>}
                 </Row>
               )}
             </div>
           </section>
 
           <section className="card p-6 text-sm text-fg-muted">
-            <div className="mb-3 flex items-center gap-2 font-bold text-fg">
-              <Database className="h-4 w-4 text-brand-500" /> Folder structure
-            </div>
-            <pre className="overflow-x-auto rounded-xl bg-surface-2 p-3 text-[11.5px] leading-5">{`${s.container}/
+            <h2 className="mb-3 flex items-center gap-2 text-lg text-fg">
+              <Database className="h-4 w-4" strokeWidth={1.75} aria-hidden /> Folder structure
+            </h2>
+            <pre className="overflow-x-auto rounded-xl bg-surface-2 p-3 font-mono text-xs leading-5">{`${s.container}/
 └─ projects/<project>/
    └─ solutions/<solution>/
       ├─ content/description.md
@@ -465,7 +458,7 @@ export default function SettingsPage() {
       ├─ documents/  images/
       └─ thumbnails/`}</pre>
             <p className="mt-3 text-xs">
-              Switching accounts doesn't move existing files. Copy the container with <code>azcopy</code> first so existing assets keep working.
+              Switching accounts doesn’t move existing files. Copy the container with <code>azcopy</code> first so existing assets keep working.
             </p>
           </section>
         </aside>

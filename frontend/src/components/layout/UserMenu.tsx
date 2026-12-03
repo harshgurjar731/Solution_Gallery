@@ -14,7 +14,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       onClick={toggle}
-      className={cn("flex h-10 w-10 items-center justify-center rounded-xl text-fg-muted transition hover:bg-surface-2 hover:text-fg", className)}
+      className={cn("flex h-10 w-10 items-center justify-center rounded-full text-fg-muted transition-colors duration-[var(--dur-micro)] hover:bg-surface-2 hover:text-fg", className)}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
     >
@@ -51,7 +51,7 @@ export function UserMenu({ compact }: { compact?: boolean }) {
   };
 
   if (!user) return null;
-  const item = "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-fg-muted transition hover:bg-surface-2 hover:text-fg";
+  const item = "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-fg transition-colors duration-[var(--dur-micro)] hover:bg-surface-2";
 
   return (
     <div className="relative" ref={ref}>
@@ -60,20 +60,20 @@ export function UserMenu({ compact }: { compact?: boolean }) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2.5 rounded-xl p-1 pr-2 transition hover:bg-surface-2"
+        className="flex items-center gap-2.5 rounded-full p-1 pr-3 transition-colors duration-[var(--dur-micro)] hover:bg-surface-2"
       >
         <Avatar name={user.full_name} size={32} />
         {!compact && (
           <span className="hidden text-left md:block">
-            <span className="block max-w-36 truncate text-[13px] font-semibold leading-tight text-fg">{user.full_name}</span>
-            <span className="block text-[11px] leading-tight text-fg-subtle">{user.is_admin ? "Administrator" : user.organization || "Member"}</span>
+            <span className="block max-w-36 truncate text-sm font-medium leading-tight text-fg">{user.full_name}</span>
+            <span className="block text-xs leading-tight text-fg-subtle">{user.is_admin ? "Administrator" : user.organization || "Member"}</span>
           </span>
         )}
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-40 mt-2 w-64 animate-scale-in rounded-2xl border border-line bg-surface p-1.5 shadow-lift">
+        <div role="menu" className="absolute right-0 z-40 mt-3 w-64 animate-scale-in rounded-2xl bg-surface p-1.5 shadow-lift">
           <div className="px-3 py-2.5">
-            <div className="truncate text-sm font-semibold">{user.full_name}</div>
+            <div className="truncate text-sm font-medium">{user.full_name}</div>
             <div className="truncate text-xs text-fg-subtle">{user.email}</div>
           </div>
           <div className="my-1 h-px bg-line" />
@@ -91,7 +91,7 @@ export function UserMenu({ compact }: { compact?: boolean }) {
           <div className="my-1 h-px bg-line" />
           <button
             role="menuitem"
-            className={cn(item, "hover:bg-rose-500/10 hover:text-rose-600")}
+            className={cn(item, "hover:bg-danger-soft hover:text-danger")}
             onClick={() => {
               if (!hasUnsavedChanges()) return void signOut();
               setOpen(false);

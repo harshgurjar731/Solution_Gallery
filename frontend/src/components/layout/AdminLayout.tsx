@@ -1,4 +1,4 @@
-import { ExternalLink, FolderKanban, LayoutDashboard, Layers, Menu, Settings, Shield, Users, X } from "lucide-react";
+import { FolderKanban, LayoutDashboard, Layers, Menu, Settings, Shield, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/format";
@@ -22,8 +22,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Logo />
         </Link>
       </div>
-      <div className="px-5 pb-2 pt-4 text-[11px] font-bold uppercase tracking-[0.14em] text-fg-subtle">Manage</div>
-      <nav className="flex-1 space-y-0.5 px-3" aria-label="Admin">
+      <div className="px-5 pb-2 pt-6 text-[13px] font-medium text-fg-subtle">Manage</div>
+      <nav className="flex-1 px-3" aria-label="Admin">
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -32,29 +32,29 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
-                isActive ? "bg-brand-500/10 text-brand-700 dark:text-brand-300" : "text-fg-muted hover:bg-surface-2 hover:text-fg",
+                "group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[15px] font-medium transition-colors duration-[var(--dur-micro)]",
+                isActive ? "bg-surface text-fg shadow-soft" : "text-fg-muted hover:bg-surface-3 hover:text-fg",
               )
             }
           >
             {({ isActive }) => (
               <>
-                <Icon className={cn("h-[18px] w-[18px]", isActive ? "text-brand-600 dark:text-brand-400" : "text-fg-subtle group-hover:text-fg")} />
+                <Icon className={cn("h-[18px] w-[18px]", isActive ? "text-brand-600" : "text-fg-subtle group-hover:text-fg")} strokeWidth={1.75} aria-hidden />
                 {label}
               </>
             )}
           </NavLink>
         ))}
       </nav>
-      <div className="m-3 rounded-2xl border border-line bg-surface-2 p-4">
-        <div className="text-sm font-bold">Admin view</div>
-        <p className="mt-1 text-xs text-fg-muted">Shows every published solution. To see what an audience sees, choose it under View as.</p>
+      <div className="m-3 rounded-3xl bg-surface p-4 shadow-[var(--edge-light),0_0_0_1px_var(--color-rule-2)]">
+        <div className="text-sm font-medium">Admin view</div>
+        <p className="mt-1 text-[13px] text-fg-muted">Shows every published solution. To see what an audience sees, choose it under View as.</p>
         <Link
           to="/"
           onClick={onNavigate}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-brand-400"
+          className="link mt-3 inline-block text-sm font-medium"
         >
-          Open gallery <ExternalLink className="h-3.5 w-3.5" />
+          Open gallery
         </Link>
       </div>
     </div>
@@ -68,14 +68,14 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-bg">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-surface-2 lg:block">
         <Sidebar />
       </aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 animate-fade-in bg-slate-950/50" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 animate-slide-up border-r border-line bg-surface shadow-2xl">
-            <button className="absolute right-3 top-4 rounded-lg p-2 text-fg-muted hover:bg-surface-2" onClick={() => setOpen(false)} aria-label="Close menu">
+          <div className="absolute inset-0 animate-fade-in bg-backdrop" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-72 animate-slide-up rounded-r-3xl bg-surface-2 shadow-lift">
+            <button className="absolute right-3 top-4 rounded-full p-2 text-fg-muted transition-colors duration-[var(--dur-micro)] hover:bg-surface-3 hover:text-fg" onClick={() => setOpen(false)} aria-label="Close menu">
               <X className="h-5 w-5" />
             </button>
             <Sidebar onNavigate={() => setOpen(false)} />
@@ -83,18 +83,18 @@ export function AdminLayout() {
         </div>
       )}
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface px-4 sm:px-6 lg:px-8">
-          <button className="rounded-lg p-2 text-fg-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-bg/90 px-4 sm:px-6 lg:px-10">
+          <button className="rounded-full p-2 text-fg-muted transition-colors duration-[var(--dur-micro)] hover:bg-surface-2 hover:text-fg lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu className="h-5 w-5" />
           </button>
-          <div className="text-sm font-semibold text-fg-muted">
+          <div className="text-sm font-medium text-fg-subtle">
             <span className="hidden sm:inline">Admin console</span>
           </div>
           <div className="flex-1" />
           <ThemeToggle />
           <UserMenu />
         </header>
-        <main id="main" className="mx-auto max-w-[1400px] px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+        <main id="main" className="mx-auto max-w-[1280px] px-4 pb-24 pt-10 sm:px-6 lg:px-10">
           <Outlet />
         </main>
       </div>

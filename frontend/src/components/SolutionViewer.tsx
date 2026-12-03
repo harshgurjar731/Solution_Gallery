@@ -1,4 +1,4 @@
-import { Check, Clock, Download, Expand, Eye, Film, Link2, Paperclip, PlayCircle, Rocket, Share2, Tag } from "lucide-react";
+import { Check, Download, Expand, Eye, Film, Link2, Paperclip, PlayCircle, Rocket, Share2, Tag } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { toast } from "sonner";
 import { formatBytes, formatDuration, timeAgo } from "@/lib/format";
@@ -13,11 +13,11 @@ type TrackAction = "try_out" | "asset_open" | "download";
 function SidebarSection({ title, icon: Icon, count, ref, children }: { title: string; icon: typeof Film; count: number; ref?: Ref<HTMLElement>; children: React.ReactNode }) {
   return (
     // tabIndex lets the "Resources" shortcut move focus here; scroll-mt leaves room for the sticky header (see AppShell)
-    <section ref={ref} tabIndex={-1} className="card scroll-mt-[calc(var(--header-h,64px)+16px)] p-4" aria-label={title}>
-      <h2 className="mb-3 flex items-center gap-2 px-1 text-[15px] font-bold">
-        <Icon className="h-4 w-4 text-brand-500" />
+    <section ref={ref} tabIndex={-1} className="spec-rule scroll-mt-[calc(var(--header-h,64px)+16px)] pt-3" aria-label={title}>
+      <h2 className="mb-3 flex items-baseline gap-2 text-xl">
+        <Icon className="h-4 w-4 shrink-0 self-center" strokeWidth={1.75} aria-hidden />
         {title}
-        <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-fg-subtle">{count}</span>
+        <span className="code ml-auto text-sm text-fg-subtle">{count}</span>
       </h2>
       {children}
     </section>
@@ -26,16 +26,12 @@ function SidebarSection({ title, icon: Icon, count, ref, children }: { title: st
 
 function VideoListItem({ v, onSelect }: { v: Asset; onSelect: () => void }) {
   return (
-    <button onClick={onSelect} className="group flex w-full gap-3 rounded-xl p-1.5 text-left transition hover:bg-surface-2">
-      <AssetThumb asset={v} showPlay className="w-40 shrink-0" rounded="rounded-lg" />
+    <button onClick={onSelect} className="group flex w-full gap-3 rounded-2xl p-2 text-left transition-colors duration-[var(--dur-micro)] hover:bg-surface-2">
+      <AssetThumb asset={v} showPlay className="w-36 shrink-0 rounded-xl" />
       <div className="min-w-0 py-0.5">
-        <div className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-fg group-hover:text-brand-600 dark:group-hover:text-brand-400">{v.title}</div>
-        {v.description && <div className="mt-1 line-clamp-2 text-xs text-fg-subtle">{v.description}</div>}
-        {formatDuration(v.duration_seconds) && (
-          <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-fg-subtle">
-            <Clock className="h-3 w-3" /> {formatDuration(v.duration_seconds)}
-          </div>
-        )}
+        <div className="line-clamp-2 text-sm font-medium leading-snug text-fg decoration-brand-600 underline-offset-[0.2em] group-hover:underline">{v.title}</div>
+        {v.description && <div className="mt-1 line-clamp-2 text-[13px] text-fg-muted">{v.description}</div>}
+        {formatDuration(v.duration_seconds) && <div className="code mt-1.5 text-[12.5px] text-fg-subtle">{formatDuration(v.duration_seconds)}</div>}
       </div>
     </button>
   );
@@ -45,15 +41,15 @@ function AssetTile({ a, onOpen, allowDownload, onTrack }: { a: Asset; onOpen: ()
   const meta = KIND_META[a.kind];
   const Icon = meta.icon;
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-brand-400/50 hover:shadow-lift">
+    <div className="group relative overflow-hidden rounded-2xl bg-glass p-1.5 shadow-[var(--edge-light),0_0_0_1px_var(--color-rule-2),var(--shadow-soft)] transition-shadow duration-[var(--dur-micro)] hover:shadow-[var(--edge-light),var(--shadow-card)]">
       <button onClick={onOpen} className="block w-full text-left" aria-label={`Open ${a.title}`}>
-        <AssetThumb asset={a} rounded="rounded-none" />
-        <div className="p-3">
-          <div className="line-clamp-1 text-[13px] font-semibold text-fg">{a.title}</div>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-fg-subtle">
-            <Icon className="h-3 w-3" />
+        <AssetThumb asset={a} className="rounded-xl" />
+        <div className="px-1.5 pb-1.5 pt-2.5">
+          <div className="line-clamp-1 text-[13.5px] font-medium text-fg">{a.title}</div>
+          <div className="mt-1 flex items-center gap-2 text-[12.5px] text-fg-subtle">
+            <Icon className="h-3.5 w-3.5" aria-hidden />
             {meta.label}
-            {a.size_bytes > 0 && <> · {formatBytes(a.size_bytes)}</>}
+            {a.size_bytes > 0 && <span className="code ml-auto">{formatBytes(a.size_bytes)}</span>}
           </div>
         </div>
       </button>
@@ -61,7 +57,7 @@ function AssetTile({ a, onOpen, allowDownload, onTrack }: { a: Asset; onOpen: ()
         <a
           href={a.download_url}
           onClick={() => onTrack("download", a)}
-          className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-lg bg-black/75 text-white opacity-0 transition hover:bg-black focus:opacity-100 group-hover:opacity-100 any-pointer-coarse:h-11 any-pointer-coarse:w-11 any-pointer-coarse:opacity-100"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-glass text-fg shadow-soft opacity-0 transition-opacity duration-[var(--dur-micro)] focus:opacity-100 group-hover:opacity-100 any-pointer-coarse:h-11 any-pointer-coarse:w-11 any-pointer-coarse:opacity-100"
           aria-label={`Download ${a.title}`}
           title="Download"
         >
@@ -97,7 +93,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/solutions/${view.id}`);
       setCopied(true);
-      toast.success("Link copied — recipients need access to view it");
+      toast.success("Link copied. Recipients need access to view it.");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Could not copy link");
@@ -115,10 +111,10 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
       {/* ---------------- Main column ---------------- */}
-      <div className="min-w-0 space-y-5">
-        <div ref={playerRef} className="scroll-mt-[calc(var(--header-h,64px)+16px)] overflow-hidden rounded-3xl border border-line bg-black shadow-lift">
+      <div className="min-w-0 space-y-8">
+        <div ref={playerRef} className="scroll-mt-[calc(var(--header-h,64px)+16px)] overflow-hidden rounded-[22px] bg-stage shadow-[var(--shadow-cast)]">
           {current ? (
             <VideoPlayer asset={current} autoPlay={autoplay} />
           ) : view.cover_url ? (
@@ -129,15 +125,15 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
         </div>
 
         <div>
-          <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge color={view.project.color}>{view.project.name}</Badge>
             {view.industry && <Badge>{view.industry}</Badge>}
-            <span className="text-xs text-fg-subtle">Updated {timeAgo(view.updated_at)}</span>
+            <span className="text-[13px] text-fg-subtle">Updated {timeAgo(view.updated_at)}</span>
           </div>
-          <h1 className="text-2xl font-extrabold leading-tight sm:text-[32px]">{view.name}</h1>
-          {view.tagline && <p className="mt-2 text-base text-fg-muted sm:text-lg">{view.tagline}</p>}
+          <h1 className="text-[clamp(1.9rem,1.3rem+1.8vw,2.9rem)] leading-[1.02]">{view.name}</h1>
+          {view.tagline && <p className="mt-3 max-w-[60ch] text-lg text-fg-muted">{view.tagline}</p>}
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-7 flex flex-wrap items-center gap-2.5">
             {view.try_url && (
               <Button size="lg" onClick={tryOut} icon={<Rocket className="h-[18px] w-[18px]" />}>
                 Try out solution
@@ -148,7 +144,7 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
                 Present
               </Button>
             )}
-            <Button variant="outline" size="lg" onClick={share} icon={copied ? <Check className="h-[18px] w-[18px] text-emerald-500" /> : <Share2 className="h-[18px] w-[18px]" />}>
+            <Button variant="outline" size="lg" onClick={share} icon={copied ? <Check className="h-[18px] w-[18px] text-good" aria-hidden /> : <Share2 className="h-[18px] w-[18px]" aria-hidden />}>
               {copied ? "Copied" : "Share"}
             </Button>
             {/* On smaller screens, resources come after the whole description */}
@@ -161,41 +157,39 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
         </div>
 
         {current && (
-          <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface-2/60 px-4 py-3">
-            <PlayCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-500" />
+          <div className="flex items-start gap-3 rounded-2xl bg-brand-50 px-4 py-3">
+            <PlayCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" strokeWidth={1.75} aria-hidden />
             <div className="min-w-0 text-sm">
-              <span className="font-semibold text-fg">Now playing: {current.title}</span>
+              <span className="font-medium text-fg">Now playing: {current.title}</span>
               {current.description && <p className="mt-0.5 text-fg-muted">{current.description}</p>}
             </div>
           </div>
         )}
 
         {view.description_md ? (
-          <article className="card p-6 sm:p-8">
+          <article className="card p-6 sm:p-9">
             <Markdown>{view.description_md}</Markdown>
             {view.tags.length > 0 && (
-              <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-line pt-5">
-                <Tag className="h-4 w-4 text-fg-subtle" />
+              <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-4 text-sm text-fg-muted">
+                <Tag className="h-4 w-4 text-fg-subtle" aria-label="Tags" />
                 {view.tags.map((t) => (
-                  <span key={t} className="rounded-lg bg-brand-500/10 px-2.5 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300">
-                    #{t}
-                  </span>
+                  <span key={t}>#{t}</span>
                 ))}
               </div>
             )}
           </article>
         ) : (
           <div className="card flex items-center gap-3 p-6 text-sm text-fg-muted">
-            <Eye className="h-5 w-5 text-fg-subtle" /> The detailed description isn't part of your view. Explore the demos and resources instead.
+            <Eye className="h-5 w-5 shrink-0 text-fg-subtle" aria-hidden /> The detailed description isn’t part of your view. Explore the demos and resources instead.
           </div>
         )}
       </div>
 
       {/* ---------------- Sidebar ---------------- */}
-      <aside className="space-y-5 lg:sticky lg:top-[calc(var(--header-h,64px)+24px)] lg:max-h-[calc(100vh-var(--header-h,64px)-46px)] lg:self-start lg:overflow-y-auto lg:pb-2 lg:pr-1">
+      <aside className="space-y-10 lg:sticky lg:top-[calc(var(--header-h,64px)+24px)] lg:max-h-[calc(100vh-var(--header-h,64px)-46px)] lg:self-start lg:overflow-y-auto lg:pb-2 lg:pr-1">
         {upNext.length > 0 && (
           <SidebarSection title="More demo videos" icon={Film} count={upNext.length}>
-            <div className="space-y-1">
+            <div>
               {upNext.map((v) => (
                 <VideoListItem
                   key={v.id}
@@ -238,12 +232,10 @@ export function SolutionViewer({ view, onTrack, preview }: { view: SolutionView;
         </SidebarSection>
 
         {view.try_url && (
-          <div className="card p-5">
-            <div className="flex items-center gap-2 text-[15px] font-bold">
-              <Rocket className="h-4 w-4 text-brand-500" aria-hidden /> See it live
-            </div>
-            <p className="mt-1 text-sm text-fg-muted">Launch the interactive environment in a new window.</p>
-            <Button variant="outline" onClick={tryOut} className="mt-4">
+          <div className="shade-ground rounded-[22px] p-6">
+            <div className="font-display text-2xl">See it live</div>
+            <p className="mt-2 text-sm text-fg-muted">Launch the interactive environment in a new window.</p>
+            <Button onClick={tryOut} className="mt-5">
               Try out solution
             </Button>
           </div>

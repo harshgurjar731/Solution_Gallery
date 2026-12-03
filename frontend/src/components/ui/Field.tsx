@@ -2,7 +2,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { cn } from "@/lib/format";
 
 const control =
-  "w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-fg placeholder:text-fg-subtle shadow-[inset_0_1px_0_rgb(0_0_0/0.02)] transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-rose-500";
+  "w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-fg shadow-[var(--edge-light)] placeholder:text-fg-subtle transition-colors duration-[var(--dur-micro)] hover:border-line-strong focus:border-brand-600 focus:outline-2 focus:outline-offset-0 focus:outline-brand-600/40 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { leading?: ReactNode }>(
   function Input({ className, leading, ...rest }, ref) {
@@ -34,8 +34,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
       ref={ref}
       className={cn(
         control,
-        "h-10 appearance-none bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9",
-        "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
+        "h-10 appearance-none pr-9 select-chevron",
         className,
       )}
       {...rest}
@@ -69,9 +68,9 @@ export function Field({
       {(label || action) && (
         <div className="flex items-center justify-between gap-2">
           {label && (
-            <label htmlFor={htmlFor} className="text-[13px] font-semibold text-fg">
+            <label htmlFor={htmlFor} className="text-sm font-medium text-fg">
               {label}
-              {required && <span className="ml-0.5 text-rose-700 dark:text-rose-400">*</span>}
+              {required && <span className="ml-0.5 text-brand-600">*</span>}
             </label>
           )}
           {action}
@@ -79,11 +78,11 @@ export function Field({
       )}
       {children}
       {error ? (
-        <p className="text-xs font-medium text-rose-600" role="alert">
+        <p className="text-[13px] font-medium text-danger" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-fg-subtle">{hint}</p>
+        <p className="text-[13px] text-fg-subtle">{hint}</p>
       ) : null}
     </div>
   );
@@ -119,14 +118,14 @@ export function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cn(
-          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50",
-          checked ? "bg-brand-600" : "bg-surface-3 border border-line-strong",
+          "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-[var(--dur-micro)] disabled:opacity-50",
+          checked ? "bg-brand-600" : "bg-surface-3 shadow-[inset_0_0_0_1px_var(--color-rule-strong)]",
         )}
       >
         <span
           className={cn(
-            "inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform",
-            checked ? "translate-x-5" : "translate-x-0.5",
+            "inline-block h-5 w-5 rounded-full bg-surface shadow-soft transition-transform duration-[var(--dur-micro)]",
+            checked ? "translate-x-[22px]" : "translate-x-0.5",
           )}
         />
       </button>
@@ -147,7 +146,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (c: 
           aria-checked={value === c}
           aria-label={c}
           onClick={() => onChange(c)}
-          className={cn("h-8 w-8 rounded-full ring-offset-2 ring-offset-surface transition hover:scale-110", value === c && "ring-2 ring-fg")}
+          className={cn("h-8 w-8 rounded-full outline-offset-2 transition-[outline-color] duration-[var(--dur-micro)] hover:outline-1 hover:outline-fg", value === c && "outline-2 outline-fg hover:outline-2")}
           style={{ background: c }}
         />
       ))}
@@ -172,7 +171,7 @@ export function Checkbox({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 cursor-pointer rounded border-line-strong accent-brand-600"
+        className="h-4 w-4 cursor-pointer accent-[var(--color-accent)]"
       />
       {label}
     </label>

@@ -4,7 +4,7 @@ import { cn } from "@/lib/format";
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={cn("md prose prose-slate max-w-none dark:prose-invert", className)}>
+    <div className={cn("md prose max-w-none", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

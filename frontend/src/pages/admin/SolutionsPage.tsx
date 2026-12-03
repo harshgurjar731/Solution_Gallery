@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ChevronRight, Film, Layers, Paperclip, Plus, Rocket, Search, X } from "lucide-react";
+import { AlertTriangle, ChevronRight, Layers, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -27,7 +27,7 @@ const SORTS = {
 };
 
 function updateError(e: unknown) {
-  if (!(e instanceof ApiError)) return "Couldn't reach the server";
+  if (!(e instanceof ApiError)) return "Couldn’t reach the server";
   return e.status === 404 ? "It no longer exists" : errorMessage(e);
 }
 
@@ -39,8 +39,8 @@ function SelectAll({ checked, some, onChange }: { checked: boolean; some: boolea
     if (ref.current) ref.current.indeterminate = some && !checked;
   }, [some, checked]);
   return (
-    <label className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm font-semibold text-fg-muted sm:px-5">
-      <input ref={ref} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 cursor-pointer accent-brand-600" />
+    <label className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm font-medium text-fg-muted sm:px-5">
+      <input ref={ref} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 cursor-pointer accent-[var(--color-accent)]" />
       Select all shown
     </label>
   );
@@ -132,7 +132,7 @@ export default function SolutionsPage() {
   return (
     <div className="animate-fade-in">
       <PageHeader
-        eyebrow="Portfolio"
+       
         title="Solutions"
         description="Create solutions, upload their assets and decide who sees what."
         actions={
@@ -186,11 +186,11 @@ export default function SolutionsPage() {
       </div>
 
       {bulk.failures && (
-        <div role="alert" className="mb-5 flex items-start gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-900 dark:text-rose-100">
+        <div role="alert" className="mb-5 flex items-start gap-3 border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold">
-              {plural(bulk.failures.items.length)} couldn't be {bulk.failures.status === "published" ? "published" : "unpublished"}
+            <p className="font-medium">
+              {plural(bulk.failures.items.length)} couldn’t be {bulk.failures.status === "published" ? "published" : "unpublished"}
             </p>
             <ul className="mt-1.5 list-disc pl-5">
               {bulk.failures.items.map((f) => (
@@ -207,11 +207,11 @@ export default function SolutionsPage() {
       )}
 
       {failed ? (
-        <LoadError title="We couldn't load your solutions" retrying={retrying} onRetry={retry} />
+        <LoadError title="We couldn’t load your solutions" retrying={retrying} onRetry={retry} />
       ) : loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl" />
+            <Skeleton key={i} className="h-24" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -232,11 +232,11 @@ export default function SolutionsPage() {
           <SelectAll checked={selected.length === filtered.length} some={selected.length > 0} onChange={(on) => pick(filtered, on)} />
           <ul className="divide-y divide-line">
             {filtered.map((s) => (
-              <li key={s.id} className={cn("flex items-stretch", picked.has(s.id) && "bg-brand-500/5")}>
+              <li key={s.id} className={cn("flex items-stretch", picked.has(s.id) && "bg-brand-50")}>
                 <label className="flex cursor-pointer items-center py-4 pl-4 pr-3 sm:pl-5">
-                  <input type="checkbox" checked={picked.has(s.id)} onChange={(e) => pick([s], e.target.checked)} aria-label={`Select ${s.name}`} className="h-5 w-5 cursor-pointer accent-brand-600" />
+                  <input type="checkbox" checked={picked.has(s.id)} onChange={(e) => pick([s], e.target.checked)} aria-label={`Select ${s.name}`} className="h-5 w-5 cursor-pointer accent-[var(--color-accent)]" />
                 </label>
-                <Link to={`/admin/solutions/${s.id}`} className="group flex min-w-0 flex-1 items-center gap-4 py-4 pr-4 transition hover:bg-surface-2/60 sm:pr-5">
+                <Link to={`/admin/solutions/${s.id}`} className="group flex min-w-0 flex-1 items-center gap-5 py-4 pr-4 transition-colors duration-[var(--dur-micro)] hover:bg-brand-50 sm:pr-5">
                   <div className="aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-surface-3 sm:w-36">
                     {s.cover_url ? (
                       <img src={s.cover_url} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -246,29 +246,25 @@ export default function SolutionsPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate font-bold group-hover:text-brand-600 dark:group-hover:text-brand-400">{s.name}</span>
+                      <span className="truncate text-[17px] font-medium decoration-brand-600 underline-offset-[0.2em] group-hover:underline">{s.name}</span>
                       <Badge tone={s.status === "published" ? "success" : "warning"}>{s.status === "published" ? "Published" : "Draft"}</Badge>
                     </div>
                     <p className="mt-0.5 line-clamp-1 text-sm text-fg-muted">{s.tagline || "No tagline"}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-fg-subtle [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-fg-subtle [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5">
                       <span>
-                        <span className="h-2 w-2 rounded-full" style={{ background: s.project.color }} /> {s.project.name}
+                        <span className="h-2 w-2 rounded-full" style={{ background: s.project.color }} aria-hidden /> {s.project.name}
                       </span>
-                      <span>
-                        <Film className="h-3.5 w-3.5" /> {s.video_count}
+                      <span className="code">
+                        {s.video_count} video{s.video_count === 1 ? "" : "s"}
                       </span>
-                      <span>
-                        <Paperclip className="h-3.5 w-3.5" /> {s.asset_count}
+                      <span className="code">
+                        {s.asset_count} asset{s.asset_count === 1 ? "" : "s"}
                       </span>
-                      {s.has_try_url && (
-                        <span>
-                          <Rocket className="h-3.5 w-3.5" /> Live demo
-                        </span>
-                      )}
+                      {s.has_try_url && <span className="text-good">Live demo</span>}
                       <span>Updated {timeAgo(s.updated_at)}</span>
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-fg-subtle transition group-hover:translate-x-0.5 group-hover:text-brand-500" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-fg-subtle transition-colors duration-[var(--dur-micro)] group-hover:text-fg" aria-hidden />
                 </Link>
               </li>
             ))}
@@ -280,9 +276,9 @@ export default function SolutionsPage() {
         {selected.length > 0 && `${plural(selected.length)} selected`}
       </div>
       {selected.length > 0 && (
-        <section aria-label="Selected solutions" className="sticky bottom-4 z-10 mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line-strong bg-surface p-3 pl-4 shadow-lift">
+        <section aria-label="Selected solutions" className="sticky bottom-4 z-10 mt-5 flex flex-wrap items-center gap-2 border border-line-strong bg-surface p-3 pl-4 shadow-lift">
           {/* On the left, so messages in the bottom-right corner don't cover the buttons */}
-          <span className="mr-2 text-sm font-semibold">{selected.length} selected</span>
+          <span className="mr-2 text-sm font-medium">{selected.length} selected</span>
           <Button variant="outline" disabled={!toChange("published").length} onClick={() => ask("published")}>
             Publish
           </Button>
@@ -310,8 +306,8 @@ export default function SolutionsPage() {
             <>
               {bulk.confirm?.status === "published"
                 ? "Everyone who has been given access will be able to see them."
-                : "They'll become drafts, so customers won't be able to see them."}
-              {!!bulk.confirm?.skipped && ` ${plural(bulk.confirm.skipped)} won't change: already ${bulk.confirm.status === "published" ? "published" : "a draft"}.`}
+                : "They’ll become drafts, so customers won’t be able to see them."}
+              {!!bulk.confirm?.skipped && ` ${plural(bulk.confirm.skipped)} won’t change: already ${bulk.confirm.status === "published" ? "published" : "a draft"}.`}
             </>
           )
         }

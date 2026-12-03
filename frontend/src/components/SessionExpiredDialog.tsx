@@ -76,7 +76,7 @@ export function SessionExpiredDialog() {
       <div className="flex min-h-full items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <Logo className="mb-8" />
-          <h2 id="session-expired-title" className="text-2xl font-extrabold">
+          <h2 id="session-expired-title" className="text-2xl">
             {switching ? "Use a different account?" : "Your session expired"}
           </h2>
           <p id="session-expired-text" className="mt-1.5 text-fg-muted">

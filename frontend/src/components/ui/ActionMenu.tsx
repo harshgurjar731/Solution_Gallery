@@ -55,8 +55,8 @@ export function ActionMenu({ label, actions, size = "md" }: { label: string; act
 
   const itemClass = (danger?: boolean) =>
     cn(
-      "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition",
-      danger ? "text-rose-700 hover:bg-rose-500/10 dark:text-rose-300" : "text-fg hover:bg-surface-2",
+      "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition",
+      danger ? "text-danger hover:bg-danger/10" : "text-fg hover:bg-surface-2",
     );
 
   return (
@@ -85,12 +85,12 @@ export function ActionMenu({ label, actions, size = "md" }: { label: string; act
           setOpen(e.newState === "open");
           if (e.newState === "open") items()[0]?.focus({ preventScroll: true });
         }}
-        className="fixed inset-auto m-0 w-60 rounded-2xl border border-line bg-surface p-1.5 text-fg shadow-lift"
+        className="fixed inset-auto m-0 w-60 rounded-2xl bg-surface p-1.5 text-fg shadow-lift"
       >
         {actions.map(({ label: text, icon: Icon, danger, disabledReason, href, onSelect }) =>
           disabledReason ? (
             // aria-disabled, not disabled, so the keyboard can still reach it and its reason
-            <div key={text} role="menuitem" aria-disabled="true" tabIndex={-1} className="flex cursor-default items-start gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-fg-muted">
+            <div key={text} role="menuitem" aria-disabled="true" tabIndex={-1} className="flex cursor-default items-start gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-fg-muted">
               <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span>
                 {text}

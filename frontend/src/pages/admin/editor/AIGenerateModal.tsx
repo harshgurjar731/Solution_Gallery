@@ -78,14 +78,14 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
       size="full"
       title={
         <span className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <Sparkles className="h-4 w-4" />
-          </span>
+          <Sparkles className="h-5 w-5" strokeWidth={1.75} aria-hidden />
           Generate with AI
         </span>
       }
-      badge={status.data && <Badge tone="brand">{status.data.provider} · {status.data.model}</Badge>}
-      description="Describe the solution in your own words — Mistral AI turns it into a polished, customer-ready description."
+      badge={status.data && <Badge tone="brand">
+            {status.data.provider}: <span className="code">{status.data.model}</span>
+          </Badge>}
+      description="Describe the solution in your own words. Mistral AI turns it into a polished, customer-ready description."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -105,22 +105,22 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
       }
     >
       {disabled && (
-        <div className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
+        <div className="mb-5 flex items-start gap-3 border border-caution/30 bg-caution/10 p-4 text-sm text-caution">
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
-            <b>Mistral AI isn't configured.</b> Set the <code>MISTRAL_API_KEY</code> environment variable on the server to enable AI generation.
+            <b>Mistral AI isn’t configured.</b> Set the <code>MISTRAL_API_KEY</code> environment variable on the server to enable AI generation.
           </div>
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div className="space-y-4">
-          <div className="inline-flex w-full rounded-xl border border-line bg-surface-2 p-1">
+          <div className="inline-flex w-full border border-line bg-surface-2 p-1">
             {(["generate", "improve"] as const).map((m) => (
               <button
                 key={m}
                 onClick={() => setMode(m)}
                 disabled={m === "improve" && !existing.trim()}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${mode === m ? "bg-surface shadow-soft" : "text-fg-muted"}`}
+                className={`flex-1  px-3 py-2 text-sm font-medium transition disabled:opacity-40 ${mode === m ? "bg-surface shadow-soft" : "text-fg-muted"}`}
               >
                 {m === "generate" ? "Write from details" : "Improve existing"}
               </button>
@@ -174,22 +174,20 @@ export function AIGenerateModal({ open, onClose, name, tagline, existing, initia
           )}
         </div>
 
-        <div ref={outRef} className="relative min-h-[420px] overflow-y-auto rounded-2xl border border-line bg-surface-2/40 p-6 lg:max-h-[68vh]">
+        <div ref={outRef} className="relative min-h-[420px] overflow-y-auto border border-line bg-surface-2/40 p-6 lg:max-h-[68vh]">
           {error ? (
-            <div className="flex items-start gap-3 text-sm text-rose-600">
+            <div className="flex items-start gap-3 text-sm text-danger">
               <AlertCircle className="mt-0.5 h-5 w-5" /> {error}
             </div>
           ) : output ? (
             <>
               <Markdown>{output}</Markdown>
-              {running && <span className="ml-1 inline-block h-5 w-2 animate-pulse rounded-sm bg-brand-500 align-middle" />}
+              {running && <span className="ml-1 inline-block h-5 w-2 animate-pulse bg-brand-600 align-middle" aria-hidden />}
             </>
           ) : (
-            <div className="flex h-full min-h-[380px] flex-col items-center justify-center text-center">
-              <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-600 dark:text-brand-400 ${running ? "animate-pulse" : ""}`}>
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <div className="font-bold">{running ? "Writing your description…" : "Your AI draft appears here"}</div>
+            <div className="flex h-full min-h-[380px] flex-col items-start justify-center">
+              <Sparkles className={`mb-4 h-6 w-6 text-fg-subtle ${running ? "animate-pulse" : ""}`} strokeWidth={1.5} aria-hidden />
+              <div className="font-display text-xl">{running ? "Writing your description…" : "Your AI draft appears here"}</div>
               <p className="mt-1 max-w-sm text-sm text-fg-muted">Fill in a few details on the left. You can edit everything before saving.</p>
             </div>
           )}
